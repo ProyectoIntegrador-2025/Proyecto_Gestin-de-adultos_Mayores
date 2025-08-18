@@ -1,0 +1,124 @@
+# Explicación de la Estructura del Proyecto Centro de Adultos Mayores
+
+Este documento describe la función de las principales carpetas y archivos del proyecto, según lo solicitado.
+
+---
+
+## 1. backend/controllers/
+Contiene los **controladores** del backend. Cada archivo define la lógica para manejar las peticiones HTTP de un recurso específico:
+- **adultoMayorController.js**: Lógica para adultos mayores.
+- **alertaController.js**: Lógica para alertas.
+- **authController.js**: Lógica de autenticación (login, registro).
+- **contactoFamiliarController.js**: Lógica para contactos familiares.
+- **historialMedicoController.js**: Lógica para historial médico.
+- **imagenController.js**: Lógica para imágenes.
+- **medicamentoController.js**: Lógica para medicamentos.
+- **pagoController.js**: Lógica para pagos.
+- **visitanteController.js**: Lógica para visitantes.
+
+---
+
+## 2. backend/db/
+Contiene archivos para la **conexión y gestión de la base de datos**:
+- **connection.js**: Configura y gestiona la conexión a SQL Server.
+- **create_imagenes_table.sql**: Script para crear la tabla de imágenes.
+- **security_setup.sql**: Script para configurar la seguridad (usuarios, roles, permisos).
+- **verify_security.sql**: Script para verificar la seguridad configurada.
+
+---
+
+## 3. backend/middlewares/
+Contiene **middlewares** de Express, funciones que se ejecutan antes de los controladores:
+- **auth.js**: Middleware de autenticación y autorización (verifica tokens y permisos).
+- **upload.js**: Middleware para gestionar subidas de archivos (imágenes).
+
+---
+
+## 4. backend/routes/
+Define las **rutas (endpoints) de la API** y las conecta con los controladores:
+- **api.js**: Archivo principal de rutas, agrupa los módulos.
+- **contactoFamiliarRoutes.js**: Rutas para contactos familiares.
+- **historialMedicoRoutes.js**: Rutas para historial médico.
+- **imagenRoutes.js**: Rutas para imágenes.
+- **pagoRoutes.js**: Rutas para pagos.
+- **visitanteRoutes.js**: Rutas para visitantes.
+
+---
+
+## 5. frontend/
+Contiene el código del **frontend en React**:
+- **public/**: Archivos públicos y estáticos (ej. index.html).
+- **src/components/**: Componentes de React (ej. AdultosMayores.js, Pagos.js, etc.).
+- **src/context/**: Contextos globales, como AuthContext.js para autenticación.
+- **src/services/**: Servicios para consumir la API desde el frontend.
+
+---
+
+## 6. backend/db/connection.js (detalle)
+Archivo que configura la conexión a la base de datos SQL Server usando la librería `mssql`. Permite inicializar la conexión, ejecutar queries y cerrar la conexión.
+
+---
+
+## 7. backend/middlewares/auth.js y upload.js
+- **auth.js**: Protege rutas, verifica si el usuario tiene permisos.
+- **upload.js**: Procesa archivos subidos (por ejemplo, imágenes).
+
+---
+
+## 8. backend/routes/
+Cada archivo define las URLs disponibles para cada recurso y qué función del controlador se ejecuta.
+
+---
+
+## 9. frontend/src/components/
+Contiene los componentes visuales de la aplicación, como formularios, paneles y tablas para cada módulo del sistema.
+
+---
+
+
+## 10. frontend/src/context/
+Contiene los contextos globales de React, como:
+- **AuthContext.js**: Gestiona la autenticación y los roles de usuario en toda la aplicación.
+
+---
+
+## 11. frontend/src/services/
+Servicios para interactuar con la API del backend. Cada archivo maneja las peticiones HTTP de un recurso:
+- **adultoMayorService.js**: Llama a la API de adultos mayores.
+- **alertaService.js**: Llama a la API de alertas.
+- **contactoFamiliarService.js**: Llama a la API de contactos familiares.
+- **historialMedicoService.js**: Llama a la API de historial médico.
+- **imagenService.js**: Llama a la API de imágenes.
+- **medicamentoService.js**: Llama a la API de medicamentos.
+- **pagoService.js**: Llama a la API de pagos.
+- **trabajadorService.js**: Llama a la API de trabajadores.
+- **visitanteService.js**: Llama a la API de visitantes.
+- **api.js, apiUtils.js**: Configuración y utilidades generales para las peticiones HTTP.
+
+---
+
+## 12. frontend/public/
+Carpeta para archivos públicos y estáticos:
+- **index.html**: Archivo HTML principal donde se monta la app de React.
+
+---
+
+## 13. frontend/src/App.js
+Componente principal de React. Define las rutas de la aplicación y la estructura general de la interfaz.
+
+---
+
+## 14. frontend/src/index.js
+Punto de entrada de la aplicación React. Renderiza el componente App en el HTML.
+
+---
+
+## 15. frontend/src/index.css
+Archivo de estilos globales para toda la aplicación React.
+
+---
+
+**Resumen:**
+- El backend está organizado en controladores, rutas, middlewares y scripts de base de datos.
+- El frontend está organizado en componentes, contextos, servicios, archivos públicos y archivos principales de React.
+- Todo el sistema sigue una estructura modular para facilitar el mantenimiento y la escalabilidad.

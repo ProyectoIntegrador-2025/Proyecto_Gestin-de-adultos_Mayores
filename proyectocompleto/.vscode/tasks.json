@@ -1,0 +1,81 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "shell",
+			"label": "Iniciar backend",
+			"command": "npm run dev",
+			"group": "build",
+			"isBackground": true,
+			"problemMatcher": [],
+			"args": [],
+			"options": {
+				"cwd": "${workspaceFolder}/backend"
+			}
+		},
+		{
+			"type": "shell",
+			"label": "Iniciar frontend",
+			"command": "npm start",
+			"group": "build",
+			"isBackground": true,
+			"problemMatcher": [],
+			"args": [],
+			"options": {
+				"cwd": "${workspaceFolder}/frontend"
+			}
+		},
+		{
+			"type": "shell",
+			"label": "Iniciar aplicación completa",
+			"dependsOrder": "parallel",
+			"dependsOn": ["Iniciar backend", "Iniciar frontend"],
+			"group": "build"
+		},
+		{
+			"type": "shell",
+			"label": "Instalar dependencias backend",
+			"command": "npm install",
+			"group": "build",
+			"options": {
+				"cwd": "${workspaceFolder}/backend"
+			}
+		},
+		{
+			"type": "shell",
+			"label": "Instalar dependencias frontend",
+			"command": "npm install",
+			"group": "build",
+			"options": {
+				"cwd": "${workspaceFolder}/frontend"
+			}
+		},
+		{
+			"type": "shell",
+			"label": "Docker Compose - Iniciar servicios del profesor",
+			"command": "docker-compose up -d",
+			"group": "build",
+			"options": {
+				"cwd": "${workspaceFolder}/micompose"
+			}
+		},
+		{
+			"type": "shell",
+			"label": "Docker Compose - Detener servicios",
+			"command": "docker-compose down",
+			"group": "build",
+			"options": {
+				"cwd": "${workspaceFolder}/micompose"
+			}
+		},
+		{
+			"type": "shell",
+			"label": "Crear build de producción frontend",
+			"command": "npm run build",
+			"group": "build",
+			"options": {
+				"cwd": "${workspaceFolder}/frontend"
+			}
+		}
+	]
+}

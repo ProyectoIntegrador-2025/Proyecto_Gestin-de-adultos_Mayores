@@ -1,0 +1,722 @@
+const { executeQuery } = require('../db/connection');
+
+// Tipos de acciones auditables
+const AUDIT_ACTIONS = {
+    CREATE: 'CREATE',
+    UPDATE: 'UPDATE',
+    DELETE: 'DELETE',
+    LOGIN: 'LOGIN',
+    LOGOUT: 'LOGOUT',
+    ACCESS: 'ACCESS',
+    EXPORT: 'EXPORT',
+    IMPORT: 'IMPORT',
+    BACKUP: 'BACKUP',
+    RESTORE: 'RESTORE',
+    PERMISSION_CHANGE: 'PERMISSION_CHANGE',
+    PASSWORD_CHANGE: 'PASSWORD_CHANGE'
+};
+
+// Niveles de criticidad
+const AUDIT_LEVELS = {
+    LOW: 'LOW',           // Consultas de solo lectura
+    MEDIUM: 'MEDIUM',     // Modificaciones rutinarias
+    HIGH: 'HIGH',         // Modificaciones críticas
+    CRITICAL: 'CRITICAL'  // Acciones de seguridad y sistema
+};
+
+// Tablas críticas para auditoría
+const CRITICAL_TABLES = {
+    'trabajador': 'HIGH',
+    'roles': 'CRITICAL',
+    'user_roles': 'CRITICAL',
+    'adulto_mayor': 'HIGH',
+    'pago': 'MEDIUM',
+    'medicamento': 'HIGH',
+    'usuarios': 'CRITICAL'
+};
+
+const auditoriaController = {
+    // Registrar evento de auditoría
+    logAudit: async (auditData) => {
+        try {
+            const {
+                usuario_id,
+                accion,
+                tabla_afectada,
+                registro_id,
+                descripcion,
+                datos_anteriores = null,
+                datos_nuevos = null,
+                ip_address = null,
+                user_agent = null,
+                nivel = AUDIT_LEVELS.MEDIUM
+            } = auditData;
+
+            // Determinar nivel de criticidad automáticamente si no se especifica
+            let auditLevel = nivel;
+            if (tabla_afectada && CRITICAL_TABLES[tabla_afectada]) {
+                auditLevel = CRITICAL_TABLES[tabla_afectada];
+            }
+
+            const insertQuery = `
+                INSERT INTO auditoria (
+                    usuario_id, accion, tabla_afectada, registro_id, descripcion,
+                    datos_anteriores, datos_nuevos, ip_address, user_agent,
+                    nivel, fecha_creacion
+                )
+                OUTPUT INSERTED.id
+                VALUES (
+                    @usuario_id, @accion, @tabla_afectada, @registro_id, @descripcion,
+                    @datos_anteriores, @datos_nuevos, @ip_address, @user_agent,
+                    @nivel, GETDATE()
+                )
+            `;
+
+            const result = await executeQuery(insertQuery, {
+                usuario_id,
+                accion,
+                tabla_afectada,
+                registro_id,
+                descripcion,
+                datos_anteriores: datos_anteriores ? JSON.stringify(datos_anteriores) : null,
+                datos_nuevos: datos_nuevos ? JSON.stringify(datos_nuevos) : null,
+                ip_address,
+                user_agent,
+                nivel: auditLevel
+            });
+
+            return {
+                success: true,
+                audit_id: result.recordset[0].id
+            };
+
+        } catch (error) {
+            console.error('Error registrando auditoría:', error);
+            // No fallar la operación principal por error de auditoría
+            return {
+                success: false,
+                error: error.message
+            };
+        }
+    },
+
+    // Obtener logs de auditoría con filtros
+    getAll: async (req, res) => {
+        try {
+            const { 
+                page = 1, 
+                limit = 50, 
+                usuario_id,
+                accion,
+                tabla_afectada,
+                nivel,
+                fecha_desde,
+                fecha_hasta,
+                search = ''
+            } = req.query;
+
+            const offset = (page - 1) * limit;
+
+            let whereClause = 'WHERE 1=1';
+            const params = {};
+
+            // Aplicar filtros
+            if (usuario_id) {
+                whereClause += ' AND a.usuario_id = @usuario_id';
+                params.usuario_id = usuario_id;
+            }
+
+            if (accion) {
+                whereClause += ' AND a.accion = @accion';
+                params.accion = accion;
+            }
+
+            if (tabla_afectada) {
+                whereClause += ' AND a.tabla_afectada = @tabla_afectada';
+                params.tabla_afectada = tabla_afectada;
+            }
+
+            if (nivel) {
+                whereClause += ' AND a.nivel = @nivel';
+                params.nivel = nivel;
+            }
+
+            if (fecha_desde) {
+                whereClause += ' AND a.fecha_creacion >= @fecha_desde';
+                params.fecha_desde = fecha_desde;
+            }
+
+            if (fecha_hasta) {
+                whereClause += ' AND a.fecha_creacion <= @fecha_hasta';
+                params.fecha_hasta = fecha_hasta;
+            }
+
+            if (search) {
+                whereClause += ' AND (a.descripcion LIKE @search OR t.usuario LIKE @search OR t.nombre LIKE @search OR t.apellido LIKE @search)';
+                params.search = `%${search}%`;
+            }
+
+            // Consulta principal
+            const query = `
+                SELECT 
+                    a.id,
+                    a.usuario_id,
+                    a.accion,
+                    a.tabla_afectada,
+                    a.registro_id,
+                    a.descripcion,
+                    a.datos_anteriores,
+                    a.datos_nuevos,
+                    a.ip_address,
+                    a.user_agent,
+                    a.nivel,
+                    a.fecha_creacion,
+                    t.usuario as nombre_usuario,
+                    t.nombre + ' ' + t.apellido as nombre_completo
+                FROM auditoria a
+                LEFT JOIN trabajador t ON a.usuario_id = t.id
+                ${whereClause}
+                ORDER BY a.fecha_creacion DESC
+                OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY
+            `;
+
+            params.offset = offset;
+            params.limit = parseInt(limit);
+
+            // Consulta para contar total
+            const countQuery = `
+                SELECT COUNT(*) as total
+                FROM auditoria a
+                LEFT JOIN trabajador t ON a.usuario_id = t.id
+                ${whereClause}
+            `;
+
+            const [result, countResult] = await Promise.all([
+                executeQuery(query, params),
+                executeQuery(countQuery, params)
+            ]);
+
+            // Procesar datos JSON
+            const auditorias = result.recordset.map(audit => {
+                try {
+                    if (audit.datos_anteriores) {
+                        audit.datos_anteriores = JSON.parse(audit.datos_anteriores);
+                    }
+                    if (audit.datos_nuevos) {
+                        audit.datos_nuevos = JSON.parse(audit.datos_nuevos);
+                    }
+                } catch (error) {
+                    // Mantener como string si no es JSON válido
+                }
+                return audit;
+            });
+
+            const total = countResult.recordset[0].total;
+            const totalPages = Math.ceil(total / limit);
+
+            res.json({
+                success: true,
+                message: 'Logs de auditoría obtenidos exitosamente',
+                data: {
+                    auditorias,
+                    pagination: {
+                        current_page: parseInt(page),
+                        total_pages: totalPages,
+                        total_records: total,
+                        records_per_page: parseInt(limit)
+                    }
+                }
+            });
+
+        } catch (error) {
+            console.error('Error obteniendo auditorías:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error interno del servidor'
+            });
+        }
+    },
+
+    // Obtener estadísticas de auditoría
+    getStats: async (req, res) => {
+        try {
+            const { fecha_desde, fecha_hasta } = req.query;
+
+            let whereClause = 'WHERE 1=1';
+            const params = {};
+
+            if (fecha_desde) {
+                whereClause += ' AND fecha_creacion >= @fecha_desde';
+                params.fecha_desde = fecha_desde;
+            }
+
+            if (fecha_hasta) {
+                whereClause += ' AND fecha_creacion <= @fecha_hasta';
+                params.fecha_hasta = fecha_hasta;
+            }
+
+            // Estadísticas generales
+            const generalStatsQuery = `
+                SELECT 
+                    COUNT(*) as total_eventos,
+                    COUNT(DISTINCT usuario_id) as usuarios_activos,
+                    COUNT(DISTINCT tabla_afectada) as tablas_afectadas,
+                    SUM(CASE WHEN nivel = 'CRITICAL' THEN 1 ELSE 0 END) as eventos_criticos,
+                    SUM(CASE WHEN nivel = 'HIGH' THEN 1 ELSE 0 END) as eventos_importantes,
+                    SUM(CASE WHEN fecha_creacion >= DATEADD(day, -1, GETDATE()) THEN 1 ELSE 0 END) as eventos_ultimas_24h
+                FROM auditoria
+                ${whereClause}
+            `;
+
+            // Eventos por acción
+            const actionStatsQuery = `
+                SELECT 
+                    accion,
+                    COUNT(*) as cantidad,
+                    COUNT(DISTINCT usuario_id) as usuarios_distintos
+                FROM auditoria
+                ${whereClause}
+                GROUP BY accion
+                ORDER BY cantidad DESC
+            `;
+
+            // Eventos por tabla
+            const tableStatsQuery = `
+                SELECT 
+                    tabla_afectada,
+                    COUNT(*) as cantidad,
+                    MAX(fecha_creacion) as ultimo_evento
+                FROM auditoria
+                ${whereClause}
+                AND tabla_afectada IS NOT NULL
+                GROUP BY tabla_afectada
+                ORDER BY cantidad DESC
+            `;
+
+            // Usuarios más activos
+            const userStatsQuery = `
+                SELECT TOP 10
+                    t.usuario,
+                    t.nombre + ' ' + t.apellido as nombre_completo,
+                    COUNT(a.id) as eventos_total,
+                    MAX(a.fecha_creacion) as ultimo_evento
+                FROM auditoria a
+                INNER JOIN trabajador t ON a.usuario_id = t.id
+                ${whereClause}
+                GROUP BY t.id, t.usuario, t.nombre, t.apellido
+                ORDER BY eventos_total DESC
+            `;
+
+            // Eventos por nivel de criticidad
+            const levelStatsQuery = `
+                SELECT 
+                    nivel,
+                    COUNT(*) as cantidad
+                FROM auditoria
+                ${whereClause}
+                GROUP BY nivel
+                ORDER BY 
+                    CASE nivel 
+                        WHEN 'CRITICAL' THEN 1
+                        WHEN 'HIGH' THEN 2
+                        WHEN 'MEDIUM' THEN 3
+                        WHEN 'LOW' THEN 4
+                    END
+            `;
+
+            const [
+                generalResult,
+                actionResult,
+                tableResult,
+                userResult,
+                levelResult
+            ] = await Promise.all([
+                executeQuery(generalStatsQuery, params),
+                executeQuery(actionStatsQuery, params),
+                executeQuery(tableStatsQuery, params),
+                executeQuery(userStatsQuery, params),
+                executeQuery(levelStatsQuery, params)
+            ]);
+
+            res.json({
+                success: true,
+                message: 'Estadísticas de auditoría obtenidas exitosamente',
+                data: {
+                    resumen_general: generalResult.recordset[0],
+                    eventos_por_accion: actionResult.recordset,
+                    eventos_por_tabla: tableResult.recordset,
+                    usuarios_mas_activos: userResult.recordset,
+                    eventos_por_nivel: levelResult.recordset
+                }
+            });
+
+        } catch (error) {
+            console.error('Error obteniendo estadísticas de auditoría:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error interno del servidor'
+            });
+        }
+    },
+
+    // Obtener eventos críticos recientes
+    getCriticalEvents: async (req, res) => {
+        try {
+            const { limit = 100, horas = 24 } = req.query;
+
+            const query = `
+                SELECT TOP (@limit)
+                    a.id,
+                    a.usuario_id,
+                    a.accion,
+                    a.tabla_afectada,
+                    a.registro_id,
+                    a.descripcion,
+                    a.ip_address,
+                    a.nivel,
+                    a.fecha_creacion,
+                    t.usuario as nombre_usuario,
+                    t.nombre + ' ' + t.apellido as nombre_completo
+                FROM auditoria a
+                LEFT JOIN trabajador t ON a.usuario_id = t.id
+                WHERE a.nivel IN ('CRITICAL', 'HIGH')
+                AND a.fecha_creacion >= DATEADD(hour, -@horas, GETDATE())
+                ORDER BY 
+                    CASE a.nivel 
+                        WHEN 'CRITICAL' THEN 1
+                        WHEN 'HIGH' THEN 2
+                        ELSE 3
+                    END,
+                    a.fecha_creacion DESC
+            `;
+
+            const result = await executeQuery(query, {
+                limit: parseInt(limit),
+                horas: parseInt(horas)
+            });
+
+            res.json({
+                success: true,
+                message: 'Eventos críticos obtenidos exitosamente',
+                data: result.recordset
+            });
+
+        } catch (error) {
+            console.error('Error obteniendo eventos críticos:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error interno del servidor'
+            });
+        }
+    },
+
+    // Obtener detalles de un evento de auditoría específico
+    getById: async (req, res) => {
+        try {
+            const { id } = req.params;
+
+            const query = `
+                SELECT 
+                    a.*,
+                    t.usuario as nombre_usuario,
+                    t.nombre + ' ' + t.apellido as nombre_completo,
+                    t.email as email_usuario
+                FROM auditoria a
+                LEFT JOIN trabajador t ON a.usuario_id = t.id
+                WHERE a.id = @id
+            `;
+
+            const result = await executeQuery(query, { id });
+
+            if (!result.recordset || result.recordset.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Evento de auditoría no encontrado'
+                });
+            }
+
+            const audit = result.recordset[0];
+
+            // Procesar datos JSON
+            try {
+                if (audit.datos_anteriores) {
+                    audit.datos_anteriores = JSON.parse(audit.datos_anteriores);
+                }
+                if (audit.datos_nuevos) {
+                    audit.datos_nuevos = JSON.parse(audit.datos_nuevos);
+                }
+            } catch (error) {
+                // Mantener como string si no es JSON válido
+            }
+
+            res.json({
+                success: true,
+                message: 'Evento de auditoría obtenido exitosamente',
+                data: audit
+            });
+
+        } catch (error) {
+            console.error('Error obteniendo evento de auditoría:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error interno del servidor'
+            });
+        }
+    },
+
+    // Obtener timeline de eventos para un registro específico
+    getTimelineForRecord: async (req, res) => {
+        try {
+            const { tabla, registro_id } = req.params;
+
+            const query = `
+                SELECT 
+                    a.id,
+                    a.accion,
+                    a.descripcion,
+                    a.datos_anteriores,
+                    a.datos_nuevos,
+                    a.fecha_creacion,
+                    t.usuario as nombre_usuario,
+                    t.nombre + ' ' + t.apellido as nombre_completo
+                FROM auditoria a
+                LEFT JOIN trabajador t ON a.usuario_id = t.id
+                WHERE a.tabla_afectada = @tabla 
+                AND a.registro_id = @registro_id
+                ORDER BY a.fecha_creacion ASC
+            `;
+
+            const result = await executeQuery(query, { 
+                tabla, 
+                registro_id 
+            });
+
+            // Procesar datos JSON
+            const timeline = result.recordset.map(event => {
+                try {
+                    if (event.datos_anteriores) {
+                        event.datos_anteriores = JSON.parse(event.datos_anteriores);
+                    }
+                    if (event.datos_nuevos) {
+                        event.datos_nuevos = JSON.parse(event.datos_nuevos);
+                    }
+                } catch (error) {
+                    // Mantener como string si no es JSON válido
+                }
+                return event;
+            });
+
+            res.json({
+                success: true,
+                message: 'Timeline de auditoría obtenido exitosamente',
+                data: {
+                    tabla,
+                    registro_id,
+                    eventos: timeline
+                }
+            });
+
+        } catch (error) {
+            console.error('Error obteniendo timeline de auditoría:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error interno del servidor'
+            });
+        }
+    },
+
+    // Limpiar logs antiguos (solo administradores)
+    cleanupOldLogs: async (req, res) => {
+        try {
+            const { dias_antiguedad = 365, mantener_criticos = true } = req.body;
+
+            let deleteQuery;
+            let params = { dias: parseInt(dias_antiguedad) };
+
+            if (mantener_criticos) {
+                deleteQuery = `
+                    DELETE FROM auditoria 
+                    WHERE fecha_creacion < DATEADD(day, -@dias, GETDATE())
+                    AND nivel NOT IN ('CRITICAL', 'HIGH')
+                `;
+            } else {
+                deleteQuery = `
+                    DELETE FROM auditoria 
+                    WHERE fecha_creacion < DATEADD(day, -@dias, GETDATE())
+                `;
+            }
+
+            const result = await executeQuery(deleteQuery, params);
+
+            // Registrar la limpieza en auditoría
+            if (req.user && req.user.id) {
+                await auditoriaController.logAudit({
+                    usuario_id: req.user.id,
+                    accion: AUDIT_ACTIONS.DELETE,
+                    tabla_afectada: 'auditoria',
+                    descripcion: `Limpieza automática de logs de auditoría. Días: ${dias_antiguedad}, Mantener críticos: ${mantener_criticos}`,
+                    nivel: AUDIT_LEVELS.HIGH,
+                    ip_address: req.ip,
+                    user_agent: req.get('User-Agent')
+                });
+            }
+
+            res.json({
+                success: true,
+                message: 'Limpieza de logs completada exitosamente',
+                data: {
+                    registros_eliminados: result.rowsAffected[0],
+                    dias_antiguedad: parseInt(dias_antiguedad),
+                    criticos_mantenidos: mantener_criticos
+                }
+            });
+
+        } catch (error) {
+            console.error('Error en limpieza de logs:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error interno del servidor'
+            });
+        }
+    },
+
+    // Exportar logs de auditoría
+    exportLogs: async (req, res) => {
+        try {
+            const { 
+                formato = 'json',
+                fecha_desde,
+                fecha_hasta,
+                nivel,
+                tabla_afectada
+            } = req.query;
+
+            let whereClause = 'WHERE 1=1';
+            const params = {};
+
+            if (fecha_desde) {
+                whereClause += ' AND a.fecha_creacion >= @fecha_desde';
+                params.fecha_desde = fecha_desde;
+            }
+
+            if (fecha_hasta) {
+                whereClause += ' AND a.fecha_creacion <= @fecha_hasta';
+                params.fecha_hasta = fecha_hasta;
+            }
+
+            if (nivel) {
+                whereClause += ' AND a.nivel = @nivel';
+                params.nivel = nivel;
+            }
+
+            if (tabla_afectada) {
+                whereClause += ' AND a.tabla_afectada = @tabla_afectada';
+                params.tabla_afectada = tabla_afectada;
+            }
+
+            const query = `
+                SELECT 
+                    a.id,
+                    a.usuario_id,
+                    a.accion,
+                    a.tabla_afectada,
+                    a.registro_id,
+                    a.descripcion,
+                    a.datos_anteriores,
+                    a.datos_nuevos,
+                    a.ip_address,
+                    a.user_agent,
+                    a.nivel,
+                    a.fecha_creacion,
+                    t.usuario as nombre_usuario,
+                    t.nombre + ' ' + t.apellido as nombre_completo
+                FROM auditoria a
+                LEFT JOIN trabajador t ON a.usuario_id = t.id
+                ${whereClause}
+                ORDER BY a.fecha_creacion DESC
+            `;
+
+            const result = await executeQuery(query, params);
+
+            // Procesar datos para exportación
+            const logs = result.recordset.map(log => {
+                try {
+                    if (log.datos_anteriores) {
+                        log.datos_anteriores = JSON.parse(log.datos_anteriores);
+                    }
+                    if (log.datos_nuevos) {
+                        log.datos_nuevos = JSON.parse(log.datos_nuevos);
+                    }
+                } catch (error) {
+                    // Mantener como string si no es JSON válido
+                }
+                return log;
+            });
+
+            // Registrar la exportación
+            if (req.user && req.user.id) {
+                await auditoriaController.logAudit({
+                    usuario_id: req.user.id,
+                    accion: AUDIT_ACTIONS.EXPORT,
+                    tabla_afectada: 'auditoria',
+                    descripcion: `Exportación de ${logs.length} logs de auditoría en formato ${formato}`,
+                    nivel: AUDIT_LEVELS.MEDIUM,
+                    ip_address: req.ip,
+                    user_agent: req.get('User-Agent')
+                });
+            }
+
+            if (formato === 'csv') {
+                // Convertir a CSV básico
+                const headers = Object.keys(logs[0] || {});
+                const csvContent = [
+                    headers.join(','),
+                    ...logs.map(row => 
+                        headers.map(header => {
+                            const value = row[header];
+                            if (typeof value === 'object') {
+                                return `"${JSON.stringify(value).replace(/"/g, '""')}"`;
+                            }
+                            return `"${String(value || '').replace(/"/g, '""')}"`;
+                        }).join(',')
+                    )
+                ].join('\n');
+
+                res.setHeader('Content-Type', 'text/csv');
+                res.setHeader('Content-Disposition', `attachment; filename=audit_logs_${Date.now()}.csv`);
+                res.send(csvContent);
+            } else {
+                // Formato JSON por defecto
+                res.json({
+                    success: true,
+                    message: 'Logs exportados exitosamente',
+                    export_info: {
+                        total_records: logs.length,
+                        export_date: new Date().toISOString(),
+                        filters_applied: {
+                            fecha_desde,
+                            fecha_hasta,
+                            nivel,
+                            tabla_afectada
+                        }
+                    },
+                    data: logs
+                });
+            }
+
+        } catch (error) {
+            console.error('Error exportando logs:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error interno del servidor'
+            });
+        }
+    }
+};
+
+// Exportar también las constantes para uso en otros controladores
+auditoriaController.AUDIT_ACTIONS = AUDIT_ACTIONS;
+auditoriaController.AUDIT_LEVELS = AUDIT_LEVELS;
+auditoriaController.CRITICAL_TABLES = CRITICAL_TABLES;
+
+module.exports = auditoriaController;
