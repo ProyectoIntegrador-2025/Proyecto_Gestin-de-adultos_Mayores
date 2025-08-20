@@ -32,7 +32,7 @@ const Dashboard = () => {
     const intervalRef = useRef(null);
     const { user, hasRole, hasAnyRole } = useAuth();
 
-    // Define qué puede hacer cada tipo de usuario
+    // Permisos según el rol - importante para proteger datos médicos
     const getPermisosUsuario = () => {
         const permisos = {
             admin: [

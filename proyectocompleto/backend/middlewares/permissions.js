@@ -1,12 +1,12 @@
 const { executeQuery } = require('../db/connection');
 
-// Middleware para verificar permisos específicos dinámicamente
+// Revisar si el usuario puede hacer esta acción (importante para datos médicos)
 const requirePermission = (permission) => {
     return async (req, res, next) => {
         console.log(`🔍 [PERMISSIONS] Checking permission: ${permission} for user: ${req.user?.id}`);
         
         try {
-            // Verificar que existe el usuario autenticado
+            // Primero ver si alguien está logueado
             if (!req.user || !req.user.id) {
                 console.log(`❌ [PERMISSIONS] No authenticated user found`);
                 return res.status(401).json({
@@ -18,7 +18,7 @@ const requirePermission = (permission) => {
             const userId = req.user.id;
             console.log(`🔍 [PERMISSIONS] Checking permissions for user ID: ${userId}`);
 
-            // Obtener el rol del usuario desde trabajador
+            // Buscar qué rol tiene el trabajador en el sistema
             const userQuery = `
                 SELECT t.roles_id, r.nombre as rol_nombre
                 FROM trabajador t 
@@ -102,6 +102,11 @@ const requirePermission = (permission) => {
                         console.error('❌ [PERMISSIONS] Error parsing permissions:', error);
                         userPermissions = [];
                     }
+                }
+
+                // Asegurar que userPermissions es un array
+                if (!Array.isArray(userPermissions)) {
+                    userPermissions = [];
                 }
 
                 // Verificar si tiene el permiso específico o acceso completo
@@ -193,6 +198,11 @@ const requireAnyPermission = (...permissions) => {
                 }
             }
 
+            // Asegurar que userPermissions es un array
+            if (!Array.isArray(userPermissions)) {
+                userPermissions = [];
+            }
+
             // Verificar si tiene alguno de los permisos o acceso completo
             const hasAnyPermission = permissions.some(perm => userPermissions.includes(perm)) || 
                                    userPermissions.includes('admin.full_access');
@@ -273,6 +283,11 @@ const requireAllPermissions = (...permissions) => {
                 }
             }
 
+            // Asegurar que userPermissions es un array
+            if (!Array.isArray(userPermissions)) {
+                userPermissions = [];
+            }
+
             // Verificar si tiene todos los permisos o acceso completo
             const hasAllPermissions = permissions.every(perm => userPermissions.includes(perm)) || 
                                     userPermissions.includes('admin.full_access');
@@ -335,6 +350,10 @@ const checkUserPermission = async (userId, permission) => {
 
         try {
             const userPermissions = JSON.parse(permissionsResult.recordset[0].permissions || '[]');
+            // Asegurar que userPermissions es un array
+            if (!Array.isArray(userPermissions)) {
+                return false;
+            }
             return userPermissions.includes(permission) || userPermissions.includes('admin.full_access');
         } catch (error) {
             return false;

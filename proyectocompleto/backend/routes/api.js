@@ -186,6 +186,26 @@ router.use('/contactos-familiares', contactoFamiliarRoutes);
 // RUTAS DE CONTACTOS (nueva implementación)
 router.use('/', contactosRoutes);
 
+// ===============================================
+// NUEVAS RUTAS MÉDICAS (SEGURAS - NO TOCAN EXISTENTES)
+// ===============================================
+
+// Importar nuevas rutas médicas
+const datosGeneralesRoutes = require('./datosGeneralesRoutes');
+const revisionDiariaRoutes = require('./revisionDiariaRoutes');
+const pesoAlturaRoutes = require('./pesoAlturaRoutes');
+
+// RUTAS DE DATOS GENERALES MÉDICOS
+router.use('/datos-generales', datosGeneralesRoutes);
+
+// RUTAS DE REVISIONES DIARIAS
+router.use('/revision-diaria', revisionDiariaRoutes);
+
+// RUTAS DE PESO Y ALTURA
+router.use('/peso-altura', pesoAlturaRoutes);
+
+// ===============================================
+
 // RUTA DE HEALTH CHECK
 
 router.get('/health', (req, res) => {

@@ -1,12 +1,12 @@
 const { executeQuery, sql } = require('../db/connection');
 
 const adultoMayorController = {
-    // Obtener todos los adultos mayores
+    // Traer la lista completa de residentes
     getAll: async (req, res) => {
         try {
             console.log('🔍 Obteniendo todos los adultos mayores...');
             
-            // Usar la tabla directa en lugar de una vista que puede no existir
+            // Mae, mejor usar la tabla directa porque las vistas a veces fallan
             const query = `
                 SELECT 
                     am.codigo,
@@ -28,7 +28,7 @@ const adultoMayorController = {
             const result = await executeQuery(query);
             console.log(`✅ Adultos mayores obtenidos: ${result.recordset.length} registros`);
 
-            // Agregar el campo nombre_completo a cada registro
+            // Armar el nombre completo para que sea más fácil mostrarlo
             const dataWithFullName = result.recordset.map(adulto => ({
                 ...adulto,
                 nombre_completo: `${adulto.nombre} ${adulto.apellido}`
@@ -49,7 +49,7 @@ const adultoMayorController = {
         }
     },
 
-    // Obtener adulto mayor por código
+    // Buscar un residente específico por su código
     getByCode: async (req, res) => {
         try {
             const { codigo } = req.params;
@@ -105,7 +105,7 @@ const adultoMayorController = {
         }
     },
 
-    // Crear nuevo adulto mayor
+    // Registrar un nuevo residente en el sistema
     create: async (req, res) => {
         try {
             console.log('🔍 Creando nuevo adulto mayor...');
@@ -124,7 +124,7 @@ const adultoMayorController = {
                 cama_asignada
             } = req.body;
 
-            // Validaciones básicas
+            // Revisar que no falten datos importantes
             if (!codigo || !cedula_dni || !nombre || !apellido || !fecha_de_nacimiento || !sexo) {
                 console.log('❌ Validación fallida: campos obligatorios faltantes');
                 return res.status(400).json({
@@ -134,7 +134,7 @@ const adultoMayorController = {
                 });
             }
 
-            // Verificar si ya existe
+            // Ver si ya tenemos este residente registrado
             console.log('🔍 Verificando si existe adulto mayor con código o cédula...');
             const checkQuery = 'SELECT codigo, cedula_dni FROM adulto_mayor WHERE codigo = @codigo OR cedula_dni = @cedula_dni';
             const checkResult = await executeQuery(checkQuery, { codigo, cedula_dni });
@@ -161,14 +161,14 @@ const adultoMayorController = {
                 });
             }
 
-            // Insertar fecha de ingreso
+            // Crear el registro de cuando llegó al centro
             console.log('📅 Creando registro de ingreso...');
             const ingresoQuery = 'INSERT INTO ingreso (fecha_ingreso) OUTPUT INSERTED.id VALUES (GETDATE())';
             const ingresoResult = await executeQuery(ingresoQuery);
             const ingreso_id = ingresoResult.recordset[0].id;
             console.log(`✅ Ingreso creado con ID: ${ingreso_id}`);
 
-            // Insertar adulto mayor - Fixed query
+            // Guardar los datos del nuevo residente
             console.log('👤 Insertando adulto mayor...');
             const insertQuery = `
                 INSERT INTO adulto_mayor (
@@ -206,9 +206,9 @@ const adultoMayorController = {
         } catch (error) {
             console.error('❌ Error creando adulto mayor:', error);
             
-            // Handle specific SQL errors
+            // Atrapar errores de cédula o código duplicado
             if (error.number === 2627 || error.number === 2601) {
-                // Duplicate key error
+                // Ya existe alguien con esos datos
                 return res.status(409).json({
                     success: false,
                     message: 'Ya existe un adulto mayor con ese código o cédula'
@@ -223,7 +223,7 @@ const adultoMayorController = {
         }
     },
 
-    // Actualizar adulto mayor
+    // Modificar información de un residente
     update: async (req, res) => {
         try {
             const { codigo } = req.params;
@@ -239,7 +239,7 @@ const adultoMayorController = {
                 cama_asignada
             } = req.body;
 
-            // Verificar si existe
+            // Primero ver si el residente existe
             const checkQuery = 'SELECT codigo FROM adulto_mayor WHERE codigo = @codigo';
             const checkResult = await executeQuery(checkQuery, { codigo });
 
@@ -291,12 +291,12 @@ const adultoMayorController = {
         }
     },
 
-    // Eliminar adulto mayor
+    // Dar de baja a un residente (cuidado con esto)
     delete: async (req, res) => {
         try {
             const { codigo } = req.params;
 
-            // Verificar si existe
+            // Ver si el residente realmente existe
             const checkQuery = 'SELECT codigo FROM adulto_mayor WHERE codigo = @codigo';
             const checkResult = await executeQuery(checkQuery, { codigo });
 
@@ -307,13 +307,13 @@ const adultoMayorController = {
                 });
             }
 
-            // Eliminar registros relacionados primero (por integridad referencial)
+            // Borrar todo lo relacionado primero para no romper la BD
             await executeQuery('DELETE FROM contacto WHERE adulto_mayor_codigo = @codigo', { codigo });
             await executeQuery('DELETE FROM medicamento WHERE adulto_mayor_codigo = @codigo', { codigo });
             await executeQuery('DELETE FROM pago WHERE adulto_mayor_codigo = @codigo', { codigo });
             await executeQuery('DELETE FROM visitante WHERE adulto_mayor_codigo = @codigo', { codigo });
 
-            // Eliminar adulto mayor
+            // Finalmente eliminar el residente
             const deleteQuery = 'DELETE FROM adulto_mayor WHERE codigo = @codigo';
             await executeQuery(deleteQuery, { codigo });
 
@@ -331,10 +331,10 @@ const adultoMayorController = {
         }
     },
 
-    // Obtener estadísticas del dashboard
+    // Números para el dashboard principal
     getStats: async (req, res) => {
         try {
-            // Consultas para estadísticas del dashboard basadas en la estructura real de la BD
+            // Consultas para los contadores del dashboard - probadas con la BD real
             const queries = {
                 totalAdultos: 'SELECT COUNT(*) as total FROM adulto_mayor',
                 totalHombres: 'SELECT COUNT(*) as total FROM adulto_mayor WHERE sexo = \'M\'',
@@ -355,7 +355,7 @@ const adultoMayorController = {
                     console.log(`Resultado ${key}: ${results[key]}`);
                 } catch (queryError) {
                     console.error(`Error en query ${key}:`, queryError);
-                    // Si hay error en una consulta específica, usar 0 como valor por defecto
+                    // Si algo falla, mejor poner 0 que romper todo el dashboard
                     results[key] = 0;
                 }
             }

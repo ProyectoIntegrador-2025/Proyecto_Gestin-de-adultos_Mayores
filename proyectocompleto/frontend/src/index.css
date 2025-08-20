@@ -1,6 +1,9 @@
 /* Importar tema profesional */
 @import url('./styles/professional-theme.css');
 
+/* Importar mejoras modernas de UI */
+@import url('./styles/modern-ui-improvements.css');
+
 /* Reset y estilos globales modernos */
 * {
   box-sizing: border-box;
@@ -441,6 +444,20 @@ code {
 .table-responsive {
   border: none;
   -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table-responsive table {
+  max-width: 100%;
+  table-layout: auto;
+}
+
+.table th, .table td {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Modales responsive */
@@ -522,7 +539,161 @@ html, body {
 }
 
 /* Fix para elementos que se salen del contenedor */
-* {
+*, *::before, *::after {
+  box-sizing: border-box;
   max-width: 100%;
   word-wrap: break-word;
+}
+
+/* Prevenir overflow en navbar y componentes principales */
+.navbar-nav {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.navbar-collapse {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Responsivo para elementos de ancho fijo */
+@media (max-width: 768px) {
+  .nav-item.me-4 {
+    max-width: 200px;
+  }
+  
+  .modern-input {
+    max-width: 180px !important;
+    width: 180px !important;
+  }
+  
+  .navbar-brand {
+    max-width: 60% !important;
+  }
+  
+  /* Asegurar que cards y modales no causen overflow */
+  .card, .modern-card {
+    max-width: 100%;
+    overflow: hidden;
+  }
+  
+  .modal-dialog {
+    max-width: 95vw;
+    margin: 1rem;
+  }
+  
+  /* Fix para formularios y inputs largos */
+  .form-control, .modern-form-control {
+    max-width: 100%;
+  }
+  
+  /* Asegurar que botones no excedan contenedor */
+  .btn-group {
+    max-width: 100%;
+    overflow: hidden;
+  }
+}
+
+/* Fix específico para dropdown de usuario */
+.nav-item.dropdown {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+.navbar-collapse {
+  overflow: visible !important;
+}
+
+.navbar {
+  overflow: visible !important;
+}
+
+/* Asegurar que el dropdown aparezca encima de todo */
+.nav-item.dropdown > div[style*="position: absolute"] {
+  z-index: 9999 !important;
+  position: absolute !important;
+  background: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e5e5e5;
+}
+
+/* ===== POSICIONAMIENTO INTELIGENTE DEL DROPDOWN ===== */
+.user-dropdown-menu {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  right: 0 !important;
+  z-index: 9999 !important;
+  min-width: 220px;
+  max-width: 280px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  animation: dropdownFadeIn 0.2s ease-out;
+  backdrop-filter: blur(10px);
+}
+
+/* Mejorar la interacción del botón de dropdown */
+.nav-item.dropdown button[aria-expanded="true"] {
+  background: var(--primary-50) !important;
+  border-color: var(--primary-300) !important;
+  box-shadow: 0 2px 8px rgba(79, 115, 223, 0.2);
+}
+
+/* Mejorar los items del dropdown */
+.user-dropdown-menu a[role="menuitem"],
+.user-dropdown-menu button[role="menuitem"] {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.user-dropdown-menu a[role="menuitem"]:hover,
+.user-dropdown-menu button[role="menuitem"]:hover {
+  background-color: var(--primary-50) !important;
+  color: var(--primary-700) !important;
+  transform: translateX(2px);
+}
+
+.user-dropdown-menu a[role="menuitem"]:active,
+.user-dropdown-menu button[role="menuitem"]:active {
+  transform: translateX(1px);
+  background-color: var(--primary-100) !important;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive para dropdown */
+@media (max-width: 768px) {
+  .user-dropdown-menu {
+    right: 1rem !important;
+    min-width: 200px;
+    max-width: calc(100vw - 2rem);
+  }
+}
+
+/* Flecha indicativa del dropdown */
+.user-dropdown-menu::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 20px;
+  width: 12px;
+  height: 12px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-bottom: none;
+  border-right: none;
+  transform: rotate(45deg);
+  z-index: 1;
 }

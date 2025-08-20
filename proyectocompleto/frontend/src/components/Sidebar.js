@@ -31,11 +31,11 @@ const Sidebar = () => {
                     description: 'Gestión de residentes'
                 },
                 {
-                    path: '/historial-medico',
-                    icon: 'bi-file-medical',
-                    label: 'Historial Médico',
-                    roles: ['admin', 'enfermeria'],
-                    description: 'Registros médicos'
+                    path: '/gestion-medica',
+                    icon: 'bi-heart-pulse',
+                    label: 'Gestión Médica Integral',
+                    roles: ['admin', 'enfermeria', 'consulta'],
+                    description: '🏥 RF #3 - Historial completo, revisiones y consulta por cédula'
                 },
                 {
                     path: '/medicamentos',

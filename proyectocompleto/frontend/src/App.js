@@ -19,6 +19,7 @@ import GestionRoles from './components/GestionRoles';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import AdultosMayores from './components/AdultosMayores';
 import AdultoMayorDetail from './components/AdultoMayorDetail';
+import GestionMedica from './components/GestionMedica';
 
 function App() {
   return (
@@ -164,12 +165,12 @@ const AppLayout = () => {
                     </ProtectedRoute>
                   } 
                 />
-                {/* Historial médico detallado - profesionales únicamente */}
+                {/* Gestión médica integral - profesionales únicamente */}
                 <Route 
-                  path="/historial-medico" 
+                  path="/gestion-medica" 
                   element={
-                    <ProtectedRoute requiredRoles={['admin', 'enfermeria']}>
-                      <HistorialMedico />
+                    <ProtectedRoute requiredRoles={['admin', 'enfermeria', 'consulta']}>
+                      <GestionMedica />
                     </ProtectedRoute>
                   } 
                 />

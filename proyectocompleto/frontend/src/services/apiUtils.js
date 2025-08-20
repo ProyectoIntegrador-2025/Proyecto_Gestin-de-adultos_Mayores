@@ -37,6 +37,13 @@ export const apiUtils = {
     if (!dateString) return '';
     const date = new Date(dateString);
     return date.toLocaleDateString('es-ES');
+  },
+  getAuthHeaders: () => {
+    const token = localStorage.getItem('token');
+    return {
+      'Content-Type': 'application/json',
+      ...(token && { 'Authorization': `Bearer ${token}` })
+    };
   }
 };
 

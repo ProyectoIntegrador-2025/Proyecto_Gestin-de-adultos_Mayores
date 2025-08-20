@@ -1,4 +1,4 @@
-/* Variables CSS globales */
+/* Colores y tamaños pensados para adultos mayores */
 :root {
   --bg: #f6f7fb;
   --card: #ffffff;
@@ -16,7 +16,7 @@
   --small: 12px;
 }
 
-/* Body y layout general */
+/* Layout principal - fuente clara para mejor legibilidad */
 body {
   background-color: var(--bg);
   font-family: Inter, system-ui, -apple-system, sans-serif;

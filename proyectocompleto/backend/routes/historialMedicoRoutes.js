@@ -16,9 +16,20 @@ const {
 // Las de consulta requieren rol de admin o enfermería
 // Las de modificación requieren rol de admin o enfermería
 // Las de eliminación requieren rol de admin
+
+// RUTAS BÁSICAS
 router.get('/', authenticateToken, requireAdminOrNurse, historialMedicoController.getAll);
 router.get('/adulto/:codigo_adulto', authenticateToken, requireAdminOrNurse, historialMedicoController.getByAdulto);
+
+// RUTA PRINCIPAL RF #3 - Consulta integral por cédula
 router.get('/cedula/:cedula', authenticateToken, requireAdminOrNurse, historialMedicoController.getByCedula);
+
+// RUTAS AVANZADAS RF #3 - Funcionalidades adicionales
+router.get('/estadisticas/:cedula', authenticateToken, requireAdminOrNurse, historialMedicoController.getResumenEstadistico);
+router.get('/buscar', authenticateToken, requireAdminOrNurse, historialMedicoController.buscarAvanzado);
+router.get('/exportar/:cedula', authenticateToken, requireAdminOrNurse, historialMedicoController.exportarHistorial);
+
+// RUTAS DE MODIFICACIÓN
 router.post('/', authenticateToken, requireAdminOrNurse, auditDataChange('historial_medico', {
     extractRecordId: (req, res, responseData) => responseData?.data?.id || req.body.id,
     level: 'HIGH'

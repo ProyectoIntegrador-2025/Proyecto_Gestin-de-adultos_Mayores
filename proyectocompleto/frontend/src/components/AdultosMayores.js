@@ -24,9 +24,9 @@ const AdultosMayores = () => {
     });
 
     const { hasRole, hasAnyRole, user } = useAuth();
-    // Solo admin puede crear/editar adultos mayores
+    // Solo admins pueden registrar nuevos residentes
     const canWrite = hasRole('admin');
-    // Solo admin puede eliminar
+    // Eliminar residentes es algo muy serio, solo admin
     const canDelete = hasRole('admin');
 
     // Debug para verificar permisos y usuario

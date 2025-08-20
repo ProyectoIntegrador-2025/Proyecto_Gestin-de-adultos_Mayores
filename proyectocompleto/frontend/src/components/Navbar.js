@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AlertasPanel from './AlertasPanel';
@@ -7,10 +7,72 @@ import '../styles/professional-theme.css';
 const Navbar = () => {
     const { user, logout, hasRole, hasAnyRole } = useAuth();
     const [showUserMenu, setShowUserMenu] = useState(false);
+    const dropdownRef = useRef(null);
+    const buttonRef = useRef(null);
+
+    // Manejo mejorado del dropdown de usuario
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target) &&
+                buttonRef.current && !buttonRef.current.contains(event.target)) {
+                setShowUserMenu(false);
+            }
+        };
+
+        const handleEscapeKey = (event) => {
+            if (event.key === 'Escape') {
+                setShowUserMenu(false);
+                buttonRef.current?.focus();
+            }
+        };
+
+        const handleKeyNavigation = (event) => {
+            if (!showUserMenu) return;
+
+            const menuItems = dropdownRef.current?.querySelectorAll('[role="menuitem"]');
+            if (!menuItems) return;
+
+            const currentIndex = Array.from(menuItems).findIndex(item => item === document.activeElement);
+
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                const nextIndex = currentIndex < menuItems.length - 1 ? currentIndex + 1 : 0;
+                menuItems[nextIndex].focus();
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                const prevIndex = currentIndex > 0 ? currentIndex - 1 : menuItems.length - 1;
+                menuItems[prevIndex].focus();
+            } else if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                document.activeElement.click();
+            }
+        };
+
+        if (showUserMenu) {
+            document.addEventListener('mousedown', handleClickOutside);
+            document.addEventListener('keydown', handleEscapeKey);
+            document.addEventListener('keydown', handleKeyNavigation);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleEscapeKey);
+            document.removeEventListener('keydown', handleKeyNavigation);
+        };
+    }, [showUserMenu]);
+
+    const toggleUserMenu = () => {
+        setShowUserMenu(prev => !prev);
+    };
+
+    const closeUserMenu = () => {
+        setShowUserMenu(false);
+    };
 
     const handleLogout = () => {
         console.log('handleLogout ejecutado');
         console.log('Función logout disponible:', typeof logout);
+        closeUserMenu();
         logout();
     };
 
@@ -79,7 +141,7 @@ const Navbar = () => {
                     <span className="navbar-toggler-icon"></span>
                 </button>
 
-                <div className="collapse navbar-collapse" id="navbarNav">
+                <div className="collapse navbar-collapse" id="navbarNav" style={{ overflow: 'visible' }}>
                     <div className="navbar-nav ms-auto align-items-center">
                         {/* Search Bar */}
                         <div className="nav-item me-4 d-none d-lg-block">
@@ -89,7 +151,8 @@ const Navbar = () => {
                                     className="modern-input" 
                                     placeholder="Buscar paciente, medicamento..."
                                     style={{
-                                        width: '280px',
+                                        width: '100%',
+                                        maxWidth: '280px',
                                         paddingLeft: 'var(--space-xl)',
                                         fontSize: 'var(--font-size-sm)',
                                         background: 'var(--gray-50)',
@@ -160,17 +223,21 @@ const Navbar = () => {
                         </div>
                         
                         {/* User Menu */}
-                        <div className="nav-item dropdown">
+                        <div className="nav-item dropdown" style={{ position: 'relative', overflow: 'visible' }}>
                             <button 
+                                ref={buttonRef}
                                 className="modern-btn modern-btn-ghost d-flex align-items-center"
                                 style={{
                                     padding: 'var(--space-sm) var(--space-md)',
-                                    background: 'var(--gray-50)',
-                                    border: '1px solid var(--border)',
-                                    borderRadius: 'var(--radius-xl)'
+                                    background: showUserMenu ? 'var(--primary-50)' : 'var(--gray-50)',
+                                    border: `1px solid ${showUserMenu ? 'var(--primary-300)' : 'var(--border)'}`,
+                                    borderRadius: 'var(--radius-xl)',
+                                    transition: 'all var(--transition-fast)'
                                 }}
-                                onClick={() => setShowUserMenu(!showUserMenu)}
-                                onBlur={() => setTimeout(() => setShowUserMenu(false), 150)}
+                                onClick={toggleUserMenu}
+                                aria-expanded={showUserMenu}
+                                aria-haspopup="true"
+                                aria-label="Menú de usuario"
                             >
                                 <div style={{
                                     width: '2.5rem',
@@ -213,19 +280,25 @@ const Navbar = () => {
                             </button>
                             
                             {showUserMenu && (
-                                <div style={{
-                                    position: 'absolute',
-                                    top: '100%',
-                                    right: 0,
-                                    marginTop: 'var(--space-xs)',
-                                    background: 'var(--surface)',
-                                    border: '1px solid var(--border)',
-                                    borderRadius: 'var(--radius-xl)',
-                                    boxShadow: 'var(--shadow-xl)',
-                                    minWidth: '220px',
-                                    overflow: 'hidden',
-                                    zIndex: 'var(--z-dropdown)'
-                                }}>
+                                <div 
+                                    ref={dropdownRef}
+                                    className="user-dropdown-menu"
+                                    style={{
+                                        position: 'absolute',
+                                        top: '100%',
+                                        right: 0,
+                                        marginTop: 'var(--space-xs)',
+                                        background: 'var(--surface)',
+                                        border: '1px solid var(--border)',
+                                        borderRadius: 'var(--radius-xl)',
+                                        boxShadow: 'var(--shadow-xl)',
+                                        minWidth: '220px',
+                                        overflow: 'hidden',
+                                        zIndex: 9999
+                                    }}
+                                    role="menu"
+                                    aria-labelledby="user-menu-button"
+                                >
                                     {/* User Info Header */}
                                     <div style={{
                                         padding: 'var(--space-lg)',
@@ -250,6 +323,7 @@ const Navbar = () => {
                                     <div style={{ padding: 'var(--space-sm)' }}>
                                         <Link 
                                             to="/perfil" 
+                                            onClick={closeUserMenu}
                                             style={{
                                                 display: 'flex',
                                                 alignItems: 'center',
@@ -269,6 +343,8 @@ const Navbar = () => {
                                                 e.target.style.background = 'transparent';
                                                 e.target.style.color = 'var(--text-secondary)';
                                             }}
+                                            role="menuitem"
+                                            tabIndex={showUserMenu ? 0 : -1}
                                         >
                                             <i className="bi bi-person"></i>
                                             Mi Perfil
@@ -276,6 +352,7 @@ const Navbar = () => {
                                         
                                         <Link 
                                             to="/configuracion" 
+                                            onClick={closeUserMenu}
                                             style={{
                                                 display: 'flex',
                                                 alignItems: 'center',
@@ -295,6 +372,8 @@ const Navbar = () => {
                                                 e.target.style.background = 'transparent';
                                                 e.target.style.color = 'var(--text-secondary)';
                                             }}
+                                            role="menuitem"
+                                            tabIndex={showUserMenu ? 0 : -1}
                                         >
                                             <i className="bi bi-gear"></i>
                                             Configuración
@@ -308,6 +387,8 @@ const Navbar = () => {
                                         
                                         <button 
                                             onClick={handleLogout}
+                                            role="menuitem"
+                                            tabIndex={showUserMenu ? 0 : -1}
                                             style={{
                                                 display: 'flex',
                                                 alignItems: 'center',

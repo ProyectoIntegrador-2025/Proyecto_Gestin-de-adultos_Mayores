@@ -13,23 +13,100 @@ const GestionRoles = () => {
     // Estados para modales
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
-    const [showCloneModal, setShowCloneModal] = useState(false);
     const [selectedRole, setSelectedRole] = useState(null);
+    const [activeTab, setActiveTab] = useState('general');
     
-    // Formulario
+    // Formulario mejorado
     const [formData, setFormData] = useState({
         nombre: '',
         descripcion: '',
-        permisos: []
-    });
-
-    const [cloneData, setCloneData] = useState({
-        nombre: '',
-        descripcion: ''
+        permisos: [],
+        plantilla: ''
     });
 
     // Solo administradores pueden acceder
     const canAccess = hasRole('admin');
+
+    // Plantillas de permisos predefinidos
+    const PLANTILLAS_PERMISOS = {
+        'admin': {
+            nombre: 'Administrador',
+            descripcion: 'Acceso completo al sistema',
+            permisos: ['*'] // Todos los permisos
+        },
+        'enfermeria': {
+            nombre: 'Personal de Enfermería',
+            descripcion: 'Acceso médico completo',
+            permisos: [
+                'adultos_mayores.read', 'adultos_mayores.create', 'adultos_mayores.update',
+                'medicamentos.read', 'medicamentos.create', 'medicamentos.update', 'medicamentos.delete',
+                'historial_medico.read', 'historial_medico.create', 'historial_medico.update',
+                'revision_diaria.read', 'revision_diaria.create', 'revision_diaria.update',
+                'contactos_familiares.read', 'contactos_familiares.create', 'contactos_familiares.update',
+                'alertas.read', 'alertas.create', 'alertas.mark_viewed'
+            ]
+        },
+        'medico': {
+            nombre: 'Médico',
+            descripcion: 'Acceso clínico especializado',
+            permisos: [
+                'adultos_mayores.read', 'adultos_mayores.update',
+                'medicamentos.read', 'medicamentos.create', 'medicamentos.update',
+                'historial_medico.read', 'historial_medico.create', 'historial_medico.update',
+                'revision_diaria.read', 'revision_diaria.create',
+                'alertas.read', 'alertas.create'
+            ]
+        },
+        'recepcionista': {
+            nombre: 'Recepcionista',
+            descripcion: 'Acceso de recepción y visitas',
+            permisos: [
+                'adultos_mayores.read',
+                'visitas.read', 'visitas.create', 'visitas.update',
+                'contactos_familiares.read',
+                'trabajadores.read'
+            ]
+        },
+        'auxiliar': {
+            nombre: 'Auxiliar de Enfermería',
+            descripcion: 'Apoyo en cuidados básicos',
+            permisos: [
+                'adultos_mayores.read',
+                'revision_diaria.read', 'revision_diaria.create',
+                'medicamentos.read',
+                'alertas.read'
+            ]
+        }
+    };
+
+    // Categorización de permisos
+    const CATEGORIAS_PERMISOS = {
+        'pacientes': {
+            icono: '🏥',
+            nombre: 'Gestión de Pacientes',
+            permisos: ['adultos_mayores', 'contactos_familiares', 'historial_medico']
+        },
+        'medico': {
+            icono: '💊',
+            nombre: 'Gestión Médica',
+            permisos: ['medicamentos', 'revision_diaria', 'alertas']
+        },
+        'operativo': {
+            icono: '🚪',
+            nombre: 'Operaciones',
+            permisos: ['visitas', 'trabajadores']
+        },
+        'administrativo': {
+            icono: '💰',
+            nombre: 'Administración',
+            permisos: ['pagos', 'roles', 'auditoria']
+        },
+        'sistema': {
+            icono: '⚙️',
+            nombre: 'Sistema',
+            permisos: ['imagenes', 'reportes', 'configuracion']
+        }
+    };
 
     useEffect(() => {
         if (canAccess) {
@@ -48,607 +125,850 @@ const GestionRoles = () => {
                 rolesService.getStats()
             ]);
 
-            if (rolesRes.success) {
-                setRoles(rolesRes.data.roles || rolesRes.data);
+            if (rolesRes.success && rolesRes.data) {
+                // Backend returns { success: true, data: { roles: [...] } }
+                const rolesArray = rolesRes.data.roles || rolesRes.data;
+                if (Array.isArray(rolesArray)) {
+                    setRoles(rolesArray);
+                } else {
+                    console.warn('Roles data is not an array:', rolesRes.data);
+                    setRoles([]);
+                }
+            } else {
+                console.warn('Roles response failed:', rolesRes);
+                setRoles([]);
             }
-            
-            if (permisosRes.success) {
-                // Try different possible array formats from backend
+
+            if (permisosRes.success && permisosRes.data) {
+                // Backend returns { success: true, data: { permissions: [...] } }
                 const permisosArray = permisosRes.data.permissions || 
                                     permisosRes.data.permissions_array || 
-                                    permisosRes.data.permisos ||
-                                    Object.keys(permisosRes.data.all_permissions || {}) ||
-                                    [];
-                setPermisos(permisosArray);
+                                    permisosRes.data;
+                if (Array.isArray(permisosArray)) {
+                    // Convert to simple array of strings if needed
+                    const permisosSimples = permisosArray.map(p => 
+                        typeof p === 'string' ? p : p.key || p
+                    );
+                    setPermisos(permisosSimples);
+                } else {
+                    console.warn('Permisos data is not an array:', permisosRes.data);
+                    setPermisos([]);
+                }
+            } else {
+                console.warn('Permisos response failed:', permisosRes);
+                setPermisos([]);
             }
-            
+
             if (statsRes.success) {
                 setStats(statsRes.data);
             }
 
-        } catch (error) {
-            console.error('Error cargando datos de roles:', error);
-            setError('Error cargando los datos de roles');
+        } catch (err) {
+            setError('Error cargando datos de roles');
+            console.error('Error:', err);
+            // Asegurar que los estados sean arrays vacíos en caso de error
+            setRoles([]);
+            setPermisos([]);
+            setStats(null);
         } finally {
             setLoading(false);
         }
     };
 
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
+    const aplicarPlantilla = (plantillaKey) => {
+        const plantilla = PLANTILLAS_PERMISOS[plantillaKey];
+        if (plantilla) {
+            setFormData({
+                ...formData,
+                nombre: plantilla.nombre,
+                descripcion: plantilla.descripcion,
+                permisos: plantilla.permisos,
+                plantilla: plantillaKey
+            });
+        }
     };
 
-    const handlePermisoChange = (permiso) => {
-        setFormData(prev => ({
-            ...prev,
-            permisos: prev.permisos.includes(permiso)
-                ? prev.permisos.filter(p => p !== permiso)
-                : [...prev.permisos, permiso]
-        }));
+    const handlePermisoChange = (permiso, checked) => {
+        if (checked) {
+            setFormData({
+                ...formData,
+                permisos: [...formData.permisos, permiso]
+            });
+        } else {
+            setFormData({
+                ...formData,
+                permisos: formData.permisos.filter(p => p !== permiso)
+            });
+        }
     };
 
-    const resetForm = () => {
-        setFormData({
-            nombre: '',
-            descripcion: '',
-            permisos: []
-        });
-        setSelectedRole(null);
-    };
-
-    const handleCreate = async (e) => {
-        e.preventDefault();
-        
+    const handleSubmit = async () => {
         try {
-            const response = await rolesService.create(formData);
+            let response;
+            if (selectedRole) {
+                response = await rolesService.update(selectedRole.id, formData);
+            } else {
+                response = await rolesService.create(formData);
+            }
+
             if (response.success) {
-                alert('Rol creado exitosamente');
                 setShowCreateModal(false);
-                resetForm();
-                loadData();
-            } else {
-                alert('Error: ' + response.message);
-            }
-        } catch (error) {
-            console.error('Error creando rol:', error);
-            alert('Error creando el rol');
-        }
-    };
-
-    const handleUpdate = async (e) => {
-        e.preventDefault();
-        
-        try {
-            const response = await rolesService.update(selectedRole.id, formData);
-            if (response.success) {
-                alert('Rol actualizado exitosamente');
                 setShowEditModal(false);
-                resetForm();
+                setSelectedRole(null);
+                setFormData({ nombre: '', descripcion: '', permisos: [], plantilla: '' });
                 loadData();
+                alert('✅ Rol guardado exitosamente');
             } else {
-                alert('Error: ' + response.message);
+                alert('❌ Error al guardar el rol');
             }
         } catch (error) {
-            console.error('Error actualizando rol:', error);
-            alert('Error actualizando el rol');
+            alert('❌ Error de conexión');
         }
     };
 
-    const handleDelete = async (role) => {
-        if (window.confirm(`¿Estás seguro de que deseas eliminar el rol "${role.nombre}"?`)) {
-            try {
-                const response = await rolesService.delete(role.id);
-                if (response.success) {
-                    alert('Rol eliminado exitosamente');
-                    loadData();
-                } else {
-                    alert('Error: ' + response.message);
-                }
-            } catch (error) {
-                console.error('Error eliminando rol:', error);
-                alert('Error eliminando el rol');
-            }
-        }
-    };
-
-    const handleReactivate = async (role) => {
-        try {
-            const response = await rolesService.reactivate(role.id);
-            if (response.success) {
-                alert('Rol reactivado exitosamente');
-                loadData();
-            } else {
-                alert('Error: ' + response.message);
-            }
-        } catch (error) {
-            console.error('Error reactivando rol:', error);
-            alert('Error reactivando el rol');
-        }
-    };
-
-    const handleClone = async (e) => {
-        e.preventDefault();
-        
-        try {
-            const response = await rolesService.clone(selectedRole.id, cloneData);
-            if (response.success) {
-                alert('Rol clonado exitosamente');
-                setShowCloneModal(false);
-                setCloneData({ nombre: '', descripcion: '' });
-                loadData();
-            } else {
-                alert('Error: ' + response.message);
-            }
-        } catch (error) {
-            console.error('Error clonando rol:', error);
-            alert('Error clonando el rol');
-        }
+    const openCreateModal = () => {
+        setFormData({ nombre: '', descripcion: '', permisos: [], plantilla: '' });
+        setSelectedRole(null);
+        setShowCreateModal(true);
+        setActiveTab('general');
     };
 
     const openEditModal = (role) => {
-        setSelectedRole(role);
         setFormData({
-            nombre: role.nombre || '',
-            descripcion: role.descripcion || '',
-            permisos: role.permisos ? role.permisos.split(',') : []
+            nombre: role.nombre,
+            descripcion: role.descripcion,
+            permisos: role.permisos || [],
+            plantilla: ''
         });
-        setShowEditModal(true);
-    };
-
-    const openCloneModal = (role) => {
         setSelectedRole(role);
-        setCloneData({
-            nombre: `${role.nombre} (Copia)`,
-            descripcion: role.descripcion || ''
-        });
-        setShowCloneModal(true);
+        setShowEditModal(true);
+        setActiveTab('general');
     };
 
-    // Organizar permisos por módulos
-    const permisosOrganizados = (permisos || []).reduce((acc, permiso) => {
-        if (typeof permiso === 'string') {
+    const getModulosAccesibles = (permisos) => {
+        const modulos = new Set();
+        permisos.forEach(permiso => {
             const [modulo] = permiso.split('.');
-            if (!acc[modulo]) {
-                acc[modulo] = [];
-            }
-            acc[modulo].push(permiso);
-        } else if (permiso && permiso.key) {
-            // Handle permission object format
-            const [modulo] = permiso.key.split('.');
-            if (!acc[modulo]) {
-                acc[modulo] = [];
-            }
-            acc[modulo].push(permiso.key);
-        }
-        return acc;
-    }, {});
+            modulos.add(modulo);
+        });
+        return Array.from(modulos);
+    };
 
     if (!canAccess) {
         return (
-            <div className="container-fluid">
-                <div className="alert alert-danger">
-                    <h4>Acceso Denegado</h4>
-                    <p>No tienes permisos para acceder a esta sección. Solo los administradores pueden gestionar roles.</p>
-                </div>
+            <div style={{
+                padding: '40px',
+                textAlign: 'center',
+                background: '#fef2f2',
+                borderRadius: '12px',
+                margin: '20px'
+            }}>
+                <h3 style={{color: '#dc2626'}}>🔒 Acceso Restringido</h3>
+                <p style={{color: '#7f1d1d'}}>Solo los administradores pueden gestionar roles y permisos.</p>
             </div>
         );
     }
 
     if (loading) {
         return (
-            <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '400px' }}>
-                <div className="spinner-border text-primary" role="status">
-                    <span className="visually-hidden">Cargando...</span>
-                </div>
-            </div>
-        );
-    }
-
-    if (error) {
-        return (
-            <div className="container-fluid">
-                <div className="alert alert-danger">
-                    <h4>Error</h4>
-                    <p>{error}</p>
-                    <button className="btn btn-primary" onClick={loadData}>
-                        Reintentar
-                    </button>
+            <div style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '400px'
+            }}>
+                <div style={{textAlign: 'center'}}>
+                    <div style={{
+                        border: '4px solid #f3f4f6',
+                        borderTop: '4px solid #3b82f6',
+                        borderRadius: '50%',
+                        width: '40px',
+                        height: '40px',
+                        animation: 'spin 1s linear infinite',
+                        margin: '0 auto 16px'
+                    }}></div>
+                    <p>Cargando gestión de roles...</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-center mb-4">
-                <h2>
-                    <i className="bi bi-shield-lock me-2"></i>
-                    Gestión de Roles y Permisos
-                </h2>
-                <div className="d-flex gap-2">
-                    <div className="badge bg-success">
-                        {roles.filter(r => r.activo).length} Activos
+        <div style={{padding: '20px', maxWidth: '100%'}}>
+            {/* Header */}
+            <div style={{
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                color: 'white',
+                padding: '30px',
+                borderRadius: '12px',
+                marginBottom: '24px'
+            }}>
+                <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+                    <div>
+                        <h1 style={{margin: '0 0 8px 0', fontSize: '28px', fontWeight: 'bold'}}>
+                            🔐 Gestión de Roles y Permisos
+                        </h1>
+                        <p style={{margin: '0', opacity: 0.9, fontSize: '16px'}}>
+                            Control de acceso avanzado para el sistema médico
+                        </p>
                     </div>
-                    <button 
-                        className="btn btn-primary"
-                        onClick={() => setShowCreateModal(true)}
+                    <button
+                        onClick={openCreateModal}
+                        style={{
+                            padding: '12px 24px',
+                            background: 'rgba(255,255,255,0.2)',
+                            color: 'white',
+                            border: '1px solid rgba(255,255,255,0.3)',
+                            borderRadius: '8px',
+                            cursor: 'pointer',
+                            fontSize: '16px',
+                            fontWeight: '500'
+                        }}
                     >
-                        <i className="bi bi-plus-circle me-2"></i>
-                        Nuevo Rol
+                        ➕ Nuevo Rol
                     </button>
                 </div>
             </div>
 
-            {/* Estadísticas rápidas */}
+            {/* Estadísticas */}
             {stats && (
-                <div className="row mb-4">
-                    <div className="col-md-3">
-                        <div className="card">
-                            <div className="card-body text-center">
-                                <h5 className="card-title">Total Roles</h5>
-                                <h2 className="text-primary">{stats.totalRoles || 0}</h2>
-                            </div>
+                <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                    gap: '20px',
+                    marginBottom: '24px'
+                }}>
+                    <div style={{
+                        background: 'white',
+                        padding: '20px',
+                        borderRadius: '12px',
+                        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                        textAlign: 'center'
+                    }}>
+                        <div style={{fontSize: '32px', fontWeight: 'bold', color: '#3b82f6'}}>
+                            {roles.length}
                         </div>
+                        <div style={{color: '#6b7280', fontSize: '14px'}}>Total Roles</div>
                     </div>
-                    <div className="col-md-3">
-                        <div className="card">
-                            <div className="card-body text-center">
-                                <h5 className="card-title">Activos</h5>
-                                <h2 className="text-success">{stats.rolesActivos || 0}</h2>
-                            </div>
+
+                    <div style={{
+                        background: 'white',
+                        padding: '20px',
+                        borderRadius: '12px',
+                        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                        textAlign: 'center'
+                    }}>
+                        <div style={{fontSize: '32px', fontWeight: 'bold', color: '#10b981'}}>
+                            {stats.usuarios_asignados || 0}
                         </div>
+                        <div style={{color: '#6b7280', fontSize: '14px'}}>Usuarios Asignados</div>
                     </div>
-                    <div className="col-md-3">
-                        <div className="card">
-                            <div className="card-body text-center">
-                                <h5 className="card-title">Usuarios Asignados</h5>
-                                <h2 className="text-info">{stats.usuariosConRoles || 0}</h2>
-                            </div>
+
+                    <div style={{
+                        background: 'white',
+                        padding: '20px',
+                        borderRadius: '12px',
+                        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                        textAlign: 'center'
+                    }}>
+                        <div style={{fontSize: '32px', fontWeight: 'bold', color: '#f59e0b'}}>
+                            {permisos.length}
                         </div>
+                        <div style={{color: '#6b7280', fontSize: '14px'}}>Permisos Disponibles</div>
                     </div>
-                    <div className="col-md-3">
-                        <div className="card">
-                            <div className="card-body text-center">
-                                <h5 className="card-title">Permisos Disponibles</h5>
-                                <h2 className="text-warning">{permisos.length}</h2>
-                            </div>
+
+                    <div style={{
+                        background: 'white',
+                        padding: '20px',
+                        borderRadius: '12px',
+                        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                        textAlign: 'center'
+                    }}>
+                        <div style={{fontSize: '32px', fontWeight: 'bold', color: '#8b5cf6'}}>
+                            {Object.keys(CATEGORIAS_PERMISOS).length}
                         </div>
+                        <div style={{color: '#6b7280', fontSize: '14px'}}>Categorías</div>
                     </div>
                 </div>
             )}
 
-            {/* Tabla de roles */}
-            <div className="card">
-                <div className="card-header">
-                    <h5 className="mb-0">Lista de Roles</h5>
+            {/* Lista de Roles */}
+            <div style={{
+                background: 'white',
+                borderRadius: '12px',
+                boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                overflow: 'hidden'
+            }}>
+                <div style={{
+                    padding: '20px',
+                    borderBottom: '1px solid #e5e7eb',
+                    background: '#f9fafb'
+                }}>
+                    <h3 style={{margin: '0', fontSize: '18px', fontWeight: 'bold', color: '#1f2937'}}>
+                        📋 Lista de Roles Activos
+                    </h3>
                 </div>
-                <div className="card-body">
-                    <div className="table-responsive">
-                        <table className="table table-striped table-hover">
-                            <thead className="table-dark">
-                                <tr>
-                                    <th>Nombre</th>
-                                    <th>Descripción</th>
-                                    <th>Permisos</th>
-                                    <th>Usuarios Asignados</th>
-                                    <th>Estado</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {roles.map(role => (
-                                    <tr key={role.id}>
-                                        <td>
-                                            <strong>{role.nombre}</strong>
-                                        </td>
-                                        <td>
-                                            <small>{role.descripcion || '-'}</small>
-                                        </td>
-                                        <td>
-                                            <span className="badge bg-info">
-                                                {role.permisos ? role.permisos.split(',').length : 0} permisos
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span className="badge bg-secondary">
-                                                {role.usuarios_count || 0} usuarios
-                                            </span>
-                                        </td>
-                                        <td>
-                                            {role.activo ? (
-                                                <span className="badge bg-success">Activo</span>
-                                            ) : (
-                                                <span className="badge bg-secondary">Inactivo</span>
-                                            )}
-                                        </td>
-                                        <td>
-                                            <div className="btn-group" role="group">
-                                                <button
-                                                    className="btn btn-sm btn-outline-primary"
-                                                    title="Editar rol"
-                                                    onClick={() => openEditModal(role)}
-                                                >
-                                                    <i className="bi bi-pencil"></i>
-                                                </button>
-                                                
-                                                <button
-                                                    className="btn btn-sm btn-outline-info"
-                                                    title="Clonar rol"
-                                                    onClick={() => openCloneModal(role)}
-                                                >
-                                                    <i className="bi bi-files"></i>
-                                                </button>
 
-                                                {role.activo ? (
-                                                    <button
-                                                        className="btn btn-sm btn-outline-danger"
-                                                        title="Desactivar rol"
-                                                        onClick={() => handleDelete(role)}
-                                                    >
-                                                        <i className="bi bi-x-circle"></i>
-                                                    </button>
-                                                ) : (
-                                                    <button
-                                                        className="btn btn-sm btn-outline-success"
-                                                        title="Reactivar rol"
-                                                        onClick={() => handleReactivate(role)}
-                                                    >
-                                                        <i className="bi bi-check-circle"></i>
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                <div style={{padding: '0'}}>
+                    {!Array.isArray(roles) || roles.length === 0 ? (
+                        <div style={{
+                            padding: '40px',
+                            textAlign: 'center',
+                            color: '#6b7280'
+                        }}>
+                            <p>No hay roles configurados. Crea el primer rol.</p>
+                        </div>
+                    ) : (
+                        roles.map((role, index) => (
+                            <div key={role.id || index} style={{
+                                padding: '20px',
+                                borderBottom: index < roles.length - 1 ? '1px solid #f3f4f6' : 'none',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center'
+                            }}>
+                                <div style={{flex: 1}}>
+                                    <div style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '12px',
+                                        marginBottom: '8px'
+                                    }}>
+                                        <h4 style={{
+                                            margin: '0',
+                                            fontSize: '16px',
+                                            fontWeight: 'bold',
+                                            color: '#1f2937'
+                                        }}>
+                                            {role.nombre}
+                                        </h4>
+                                        <span style={{
+                                            padding: '4px 8px',
+                                            background: role.estado === 'activo' ? '#dcfce7' : '#fee2e2',
+                                            color: role.estado === 'activo' ? '#16a34a' : '#dc2626',
+                                            borderRadius: '12px',
+                                            fontSize: '12px',
+                                            fontWeight: '500'
+                                        }}>
+                                            {role.estado === 'activo' ? 'Activo' : 'Inactivo'}
+                                        </span>
+                                    </div>
+                                    <p style={{
+                                        margin: '0 0 8px 0',
+                                        color: '#6b7280',
+                                        fontSize: '14px'
+                                    }}>
+                                        {role.descripcion}
+                                    </p>
+                                    <div style={{
+                                        display: 'flex',
+                                        gap: '16px',
+                                        fontSize: '12px',
+                                        color: '#6b7280'
+                                    }}>
+                                        <span>👥 {role.usuarios_count || 0} usuarios</span>
+                                        <span>🔑 {role.permisos?.length || 0} permisos</span>
+                                        <span>📅 {role.fecha_creacion ? new Date(role.fecha_creacion).toLocaleDateString('es-ES') : 'N/A'}</span>
+                                    </div>
+                                </div>
+
+                                <div style={{display: 'flex', gap: '8px'}}>
+                                    <button
+                                        onClick={() => openEditModal(role)}
+                                        style={{
+                                            padding: '8px 16px',
+                                            background: '#3b82f6',
+                                            color: 'white',
+                                            border: 'none',
+                                            borderRadius: '6px',
+                                            cursor: 'pointer',
+                                            fontSize: '14px'
+                                        }}
+                                    >
+                                        ✏️ Editar
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            setFormData({
+                                                nombre: `Copia de ${role.nombre}`,
+                                                descripcion: role.descripcion,
+                                                permisos: role.permisos || [],
+                                                plantilla: ''
+                                            });
+                                            setSelectedRole(null);
+                                            setShowCreateModal(true);
+                                        }}
+                                        style={{
+                                            padding: '8px 16px',
+                                            background: '#10b981',
+                                            color: 'white',
+                                            border: 'none',
+                                            borderRadius: '6px',
+                                            cursor: 'pointer',
+                                            fontSize: '14px'
+                                        }}
+                                    >
+                                        📋 Clonar
+                                    </button>
+                                </div>
+                            </div>
+                        ))
+                    )}
                 </div>
             </div>
 
-            {/* Modal Crear Rol */}
-            {showCreateModal && (
-                <div className="modal show" style={{ display: 'block' }}>
-                    <div className="modal-dialog modal-xl">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h5 className="modal-title">Crear Nuevo Rol</h5>
-                                <button 
-                                    type="button" 
-                                    className="btn-close"
-                                    onClick={() => { setShowCreateModal(false); resetForm(); }}
-                                ></button>
-                            </div>
-                            <form onSubmit={handleCreate}>
-                                <div className="modal-body">
-                                    <div className="row">
-                                        <div className="col-md-6">
-                                            <div className="mb-3">
-                                                <label className="form-label">Nombre del Rol *</label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control"
-                                                    name="nombre"
-                                                    value={formData.nombre}
-                                                    onChange={handleInputChange}
-                                                    required
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="col-md-6">
-                                            <div className="mb-3">
-                                                <label className="form-label">Descripción</label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control"
-                                                    name="descripcion"
-                                                    value={formData.descripcion}
-                                                    onChange={handleInputChange}
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="mb-3">
-                                        <label className="form-label">Permisos</label>
-                                        <div className="row">
-                                            {Object.entries(permisosOrganizados).map(([modulo, permisosModulo]) => (
-                                                <div key={modulo} className="col-md-6 mb-3">
-                                                    <h6 className="text-primary">
-                                                        <i className="bi bi-folder me-1"></i>
-                                                        {modulo.charAt(0).toUpperCase() + modulo.slice(1)}
-                                                    </h6>
-                                                    {permisosModulo.map(permiso => (
-                                                        <div key={permiso} className="form-check">
-                                                            <input
-                                                                className="form-check-input"
-                                                                type="checkbox"
-                                                                id={`permiso-${permiso}`}
-                                                                checked={formData.permisos.includes(permiso)}
-                                                                onChange={() => handlePermisoChange(permiso)}
-                                                            />
-                                                            <label className="form-check-label" htmlFor={`permiso-${permiso}`}>
-                                                                <small>{permiso}</small>
-                                                            </label>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="modal-footer">
-                                    <button 
-                                        type="button" 
-                                        className="btn btn-secondary"
-                                        onClick={() => { setShowCreateModal(false); resetForm(); }}
-                                    >
-                                        Cancelar
-                                    </button>
-                                    <button type="submit" className="btn btn-primary">
-                                        Crear Rol
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+            {/* Modal Crear/Editar */}
+            {(showCreateModal || showEditModal) && (
+                <RoleModal
+                    isOpen={showCreateModal || showEditModal}
+                    isEdit={showEditModal}
+                    formData={formData}
+                    setFormData={setFormData}
+                    onSubmit={handleSubmit}
+                    onClose={() => {
+                        setShowCreateModal(false);
+                        setShowEditModal(false);
+                        setSelectedRole(null);
+                    }}
+                    plantillas={PLANTILLAS_PERMISOS}
+                    categorias={CATEGORIAS_PERMISOS}
+                    permisos={permisos}
+                    aplicarPlantilla={aplicarPlantilla}
+                    handlePermisoChange={handlePermisoChange}
+                    activeTab={activeTab}
+                    setActiveTab={setActiveTab}
+                />
             )}
+        </div>
+    );
+};
 
-            {/* Modal Editar Rol */}
-            {showEditModal && selectedRole && (
-                <div className="modal show" style={{ display: 'block' }}>
-                    <div className="modal-dialog modal-xl">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h5 className="modal-title">
-                                    Editar Rol: {selectedRole.nombre}
-                                </h5>
-                                <button 
-                                    type="button" 
-                                    className="btn-close"
-                                    onClick={() => { setShowEditModal(false); resetForm(); }}
-                                ></button>
-                            </div>
-                            <form onSubmit={handleUpdate}>
-                                <div className="modal-body">
-                                    <div className="row">
-                                        <div className="col-md-6">
-                                            <div className="mb-3">
-                                                <label className="form-label">Nombre del Rol *</label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control"
-                                                    name="nombre"
-                                                    value={formData.nombre}
-                                                    onChange={handleInputChange}
-                                                    required
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="col-md-6">
-                                            <div className="mb-3">
-                                                <label className="form-label">Descripción</label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control"
-                                                    name="descripcion"
-                                                    value={formData.descripcion}
-                                                    onChange={handleInputChange}
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="mb-3">
-                                        <label className="form-label">Permisos</label>
-                                        <div className="row">
-                                            {Object.entries(permisosOrganizados).map(([modulo, permisosModulo]) => (
-                                                <div key={modulo} className="col-md-6 mb-3">
-                                                    <h6 className="text-primary">
-                                                        <i className="bi bi-folder me-1"></i>
-                                                        {modulo.charAt(0).toUpperCase() + modulo.slice(1)}
-                                                    </h6>
-                                                    {permisosModulo.map(permiso => (
-                                                        <div key={permiso} className="form-check">
-                                                            <input
-                                                                className="form-check-input"
-                                                                type="checkbox"
-                                                                id={`edit-permiso-${permiso}`}
-                                                                checked={formData.permisos.includes(permiso)}
-                                                                onChange={() => handlePermisoChange(permiso)}
-                                                            />
-                                                            <label className="form-check-label" htmlFor={`edit-permiso-${permiso}`}>
-                                                                <small>{permiso}</small>
-                                                            </label>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="modal-footer">
-                                    <button 
-                                        type="button" 
-                                        className="btn btn-secondary"
-                                        onClick={() => { setShowEditModal(false); resetForm(); }}
-                                    >
-                                        Cancelar
-                                    </button>
-                                    <button type="submit" className="btn btn-primary">
-                                        Actualizar Rol
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            )}
+// Componente Modal Mejorado
+const RoleModal = ({ 
+    isOpen, 
+    isEdit, 
+    formData, 
+    setFormData, 
+    onSubmit, 
+    onClose, 
+    plantillas, 
+    categorias, 
+    permisos,
+    aplicarPlantilla,
+    handlePermisoChange,
+    activeTab,
+    setActiveTab
+}) => {
+    if (!isOpen) return null;
 
-            {/* Modal Clonar Rol */}
-            {showCloneModal && selectedRole && (
-                <div className="modal show" style={{ display: 'block' }}>
-                    <div className="modal-dialog">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h5 className="modal-title">
-                                    Clonar Rol: {selectedRole.nombre}
-                                </h5>
-                                <button 
-                                    type="button" 
-                                    className="btn-close"
-                                    onClick={() => setShowCloneModal(false)}
-                                ></button>
-                            </div>
-                            <form onSubmit={handleClone}>
-                                <div className="modal-body">
-                                    <div className="mb-3">
-                                        <label className="form-label">Nombre del Nuevo Rol *</label>
-                                        <input
-                                            type="text"
-                                            className="form-control"
-                                            value={cloneData.nombre}
-                                            onChange={(e) => setCloneData(prev => ({...prev, nombre: e.target.value}))}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label">Descripción</label>
-                                        <input
-                                            type="text"
-                                            className="form-control"
-                                            value={cloneData.descripcion}
-                                            onChange={(e) => setCloneData(prev => ({...prev, descripcion: e.target.value}))}
-                                        />
-                                    </div>
-                                    <div className="alert alert-info">
-                                        <i className="bi bi-info-circle me-2"></i>
-                                        El nuevo rol se creará con los mismos permisos que el rol original.
-                                    </div>
-                                </div>
-                                <div className="modal-footer">
-                                    <button 
-                                        type="button" 
-                                        className="btn btn-secondary"
-                                        onClick={() => setShowCloneModal(false)}
-                                    >
-                                        Cancelar
-                                    </button>
-                                    <button type="submit" className="btn btn-primary">
-                                        <i className="bi bi-files me-2"></i>
-                                        Clonar Rol
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
+    const tabs = [
+        { id: 'general', label: '📝 General', icon: '📝' },
+        { id: 'plantillas', label: '🎨 Plantillas', icon: '🎨' },
+        { id: 'permisos', label: '🔑 Permisos', icon: '🔑' },
+        { id: 'preview', label: '👁️ Vista Previa', icon: '👁️' }
+    ];
+
+    const getModulosAccesibles = () => {
+        const modulos = new Set();
+        formData.permisos.forEach(permiso => {
+            const [modulo] = permiso.split('.');
+            modulos.add(modulo);
+        });
+        return Array.from(modulos);
+    };
+
+    return (
+        <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000
+        }}>
+            <div style={{
+                background: 'white',
+                borderRadius: '12px',
+                width: '90%',
+                maxWidth: '800px',
+                maxHeight: '90vh',
+                overflow: 'hidden',
+                display: 'flex',
+                flexDirection: 'column'
+            }}>
+                {/* Header */}
+                <div style={{
+                    padding: '20px',
+                    borderBottom: '1px solid #e5e7eb',
+                    background: '#f9fafb'
+                }}>
+                    <div style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center'
+                    }}>
+                        <h3 style={{margin: '0', fontSize: '20px', fontWeight: 'bold'}}>
+                            {isEdit ? '✏️ Editar Rol' : '➕ Crear Nuevo Rol'}
+                        </h3>
+                        <button
+                            onClick={onClose}
+                            style={{
+                                background: 'none',
+                                border: 'none',
+                                fontSize: '24px',
+                                cursor: 'pointer',
+                                color: '#6b7280'
+                            }}
+                        >
+                            ✕
+                        </button>
                     </div>
                 </div>
-            )}
+
+                {/* Tabs */}
+                <div style={{
+                    display: 'flex',
+                    borderBottom: '1px solid #e5e7eb',
+                    background: '#f9fafb'
+                }}>
+                    {tabs.map(tab => (
+                        <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            style={{
+                                flex: 1,
+                                padding: '12px 16px',
+                                border: 'none',
+                                background: activeTab === tab.id ? 'white' : 'transparent',
+                                color: activeTab === tab.id ? '#3b82f6' : '#6b7280',
+                                borderBottom: activeTab === tab.id ? '2px solid #3b82f6' : '2px solid transparent',
+                                cursor: 'pointer',
+                                fontSize: '14px',
+                                fontWeight: '500'
+                            }}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Content */}
+                <div style={{
+                    flex: 1,
+                    overflow: 'auto',
+                    padding: '20px'
+                }}>
+                    {activeTab === 'general' && (
+                        <GeneralTab 
+                            formData={formData} 
+                            setFormData={setFormData} 
+                        />
+                    )}
+                    
+                    {activeTab === 'plantillas' && (
+                        <PlantillasTab 
+                            plantillas={plantillas}
+                            aplicarPlantilla={aplicarPlantilla}
+                            formData={formData}
+                        />
+                    )}
+                    
+                    {activeTab === 'permisos' && (
+                        <PermisosTab 
+                            categorias={categorias}
+                            permisos={permisos}
+                            formData={formData}
+                            handlePermisoChange={handlePermisoChange}
+                        />
+                    )}
+                    
+                    {activeTab === 'preview' && (
+                        <PreviewTab 
+                            formData={formData}
+                            getModulosAccesibles={getModulosAccesibles}
+                        />
+                    )}
+                </div>
+
+                {/* Footer */}
+                <div style={{
+                    padding: '20px',
+                    borderTop: '1px solid #e5e7eb',
+                    background: '#f9fafb',
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    gap: '12px'
+                }}>
+                    <button
+                        onClick={onClose}
+                        style={{
+                            padding: '10px 20px',
+                            background: '#6b7280',
+                            color: 'white',
+                            border: 'none',
+                            borderRadius: '6px',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        onClick={onSubmit}
+                        disabled={!formData.nombre.trim()}
+                        style={{
+                            padding: '10px 20px',
+                            background: formData.nombre.trim() ? '#3b82f6' : '#9ca3af',
+                            color: 'white',
+                            border: 'none',
+                            borderRadius: '6px',
+                            cursor: formData.nombre.trim() ? 'pointer' : 'not-allowed'
+                        }}
+                    >
+                        {isEdit ? 'Actualizar' : 'Crear'} Rol
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// Tab Components
+const GeneralTab = ({ formData, setFormData }) => (
+    <div style={{display: 'flex', flexDirection: 'column', gap: '20px'}}>
+        <div>
+            <label style={{
+                display: 'block',
+                marginBottom: '8px',
+                fontSize: '14px',
+                fontWeight: '500',
+                color: '#374151'
+            }}>
+                Nombre del Rol *
+            </label>
+            <input
+                type="text"
+                value={formData.nombre}
+                onChange={(e) => setFormData({...formData, nombre: e.target.value})}
+                placeholder="Ej: Médico Especialista"
+                style={{
+                    width: '100%',
+                    padding: '12px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '8px',
+                    fontSize: '14px'
+                }}
+            />
+        </div>
+
+        <div>
+            <label style={{
+                display: 'block',
+                marginBottom: '8px',
+                fontSize: '14px',
+                fontWeight: '500',
+                color: '#374151'
+            }}>
+                Descripción
+            </label>
+            <textarea
+                value={formData.descripcion}
+                onChange={(e) => setFormData({...formData, descripcion: e.target.value})}
+                placeholder="Describe las responsabilidades y alcance de este rol..."
+                rows={4}
+                style={{
+                    width: '100%',
+                    padding: '12px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '8px',
+                    fontSize: '14px',
+                    resize: 'vertical'
+                }}
+            />
+        </div>
+    </div>
+);
+
+const PlantillasTab = ({ plantillas, aplicarPlantilla, formData }) => (
+    <div>
+        <h4 style={{marginBottom: '16px', color: '#1f2937'}}>
+            🎨 Plantillas Predefinidas
+        </h4>
+        <p style={{marginBottom: '20px', color: '#6b7280', fontSize: '14px'}}>
+            Selecciona una plantilla para configurar automáticamente los permisos más comunes:
+        </p>
+        
+        <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+            gap: '16px'
+        }}>
+            {Object.entries(plantillas).map(([key, plantilla]) => (
+                <div
+                    key={key}
+                    onClick={() => aplicarPlantilla(key)}
+                    style={{
+                        padding: '16px',
+                        border: formData.plantilla === key ? '2px solid #3b82f6' : '1px solid #e5e7eb',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        background: formData.plantilla === key ? '#eff6ff' : 'white',
+                        transition: 'all 0.2s'
+                    }}
+                >
+                    <h5 style={{
+                        margin: '0 0 8px 0',
+                        color: '#1f2937',
+                        fontSize: '16px'
+                    }}>
+                        {plantilla.nombre}
+                    </h5>
+                    <p style={{
+                        margin: '0 0 12px 0',
+                        color: '#6b7280',
+                        fontSize: '14px'
+                    }}>
+                        {plantilla.descripcion}
+                    </p>
+                    <div style={{
+                        fontSize: '12px',
+                        color: '#3b82f6',
+                        fontWeight: '500'
+                    }}>
+                        {plantilla.permisos.length} permisos incluidos
+                    </div>
+                </div>
+            ))}
+        </div>
+    </div>
+);
+
+const PermisosTab = ({ categorias, permisos, formData, handlePermisoChange }) => (
+    <div>
+        <h4 style={{marginBottom: '16px', color: '#1f2937'}}>
+            🔑 Configuración de Permisos
+        </h4>
+        
+        {Object.entries(categorias).map(([catKey, categoria]) => (
+            <div key={catKey} style={{
+                marginBottom: '24px',
+                border: '1px solid #e5e7eb',
+                borderRadius: '8px',
+                overflow: 'hidden'
+            }}>
+                <div style={{
+                    padding: '12px 16px',
+                    background: '#f9fafb',
+                    borderBottom: '1px solid #e5e7eb',
+                    fontWeight: '500',
+                    color: '#1f2937'
+                }}>
+                    {categoria.icono} {categoria.nombre}
+                </div>
+                
+                <div style={{padding: '16px'}}>
+                    <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                        gap: '12px'
+                    }}>
+                        {categoria.permisos.map(modulo => {
+                            const permisosModulo = permisos.filter(p => p.startsWith(modulo + '.'));
+                            return permisosModulo.map(permiso => (
+                                <label key={permiso} style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    cursor: 'pointer',
+                                    padding: '8px',
+                                    borderRadius: '4px',
+                                    background: formData.permisos.includes(permiso) ? '#eff6ff' : 'transparent'
+                                }}>
+                                    <input
+                                        type="checkbox"
+                                        checked={formData.permisos.includes(permiso)}
+                                        onChange={(e) => handlePermisoChange(permiso, e.target.checked)}
+                                        style={{
+                                            width: '16px',
+                                            height: '16px',
+                                            accentColor: '#3b82f6'
+                                        }}
+                                    />
+                                    <span style={{fontSize: '14px', color: '#374151'}}>
+                                        {permiso.split('.')[1]?.replace('_', ' ') || permiso}
+                                    </span>
+                                </label>
+                            ));
+                        })}
+                    </div>
+                </div>
+            </div>
+        ))}
+    </div>
+);
+
+const PreviewTab = ({ formData, getModulosAccesibles }) => {
+    const modulos = getModulosAccesibles();
+    
+    return (
+        <div>
+            <h4 style={{marginBottom: '16px', color: '#1f2937'}}>
+                👁️ Vista Previa de Accesos
+            </h4>
+            
+            <div style={{
+                background: '#f9fafb',
+                padding: '16px',
+                borderRadius: '8px',
+                marginBottom: '20px'
+            }}>
+                <h5 style={{margin: '0 0 8px 0', color: '#1f2937'}}>
+                    Información del Rol
+                </h5>
+                <p><strong>Nombre:</strong> {formData.nombre || 'Sin nombre'}</p>
+                <p><strong>Descripción:</strong> {formData.descripcion || 'Sin descripción'}</p>
+                <p><strong>Total Permisos:</strong> {formData.permisos.length}</p>
+            </div>
+
+            <div>
+                <h5 style={{marginBottom: '12px', color: '#1f2937'}}>
+                    Módulos Accesibles ({modulos.length})
+                </h5>
+                <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                    gap: '12px'
+                }}>
+                    {modulos.map(modulo => (
+                        <div key={modulo} style={{
+                            padding: '12px',
+                            background: '#dcfce7',
+                            border: '1px solid #bbf7d0',
+                            borderRadius: '6px',
+                            color: '#166534',
+                            fontSize: '14px',
+                            textAlign: 'center'
+                        }}>
+                            ✅ {modulo.replace('_', ' ')}
+                        </div>
+                    ))}
+                </div>
+                
+                {modulos.length === 0 && (
+                    <p style={{
+                        color: '#ef4444',
+                        textAlign: 'center',
+                        padding: '20px',
+                        background: '#fef2f2',
+                        borderRadius: '6px'
+                    }}>
+                        ⚠️ No hay módulos accesibles. Asigna al menos un permiso.
+                    </p>
+                )}
+            </div>
         </div>
     );
 };

@@ -1,7 +1,7 @@
 const { executeQuery } = require('../db/connection');
 
 const medicamentoController = {
-    // Obtener todos los medicamentos
+    // Traer todos los medicamentos del centro
     getAll: async (req, res) => {
         try {
             console.log('🔍 Obteniendo todos los medicamentos...');
@@ -40,7 +40,7 @@ const medicamentoController = {
         }
     },
 
-    // Obtener medicamentos por adulto mayor
+    // Medicamentos de un residente específico
     getByAdulto: async (req, res) => {
         try {
             const { codigo_adulto } = req.params;
