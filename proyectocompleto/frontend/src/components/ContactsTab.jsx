@@ -154,7 +154,7 @@ const ContactsTab = ({ id_adulto_mayor, nombreAdulto }) => {
                 </div>
                 {canWrite && (
                     <button 
-                        className="btn btn-primary flex-shrink-0"
+                        className="btn-standard-success btn-add flex-shrink-0"
                         onClick={handleCreate}
                         disabled={showForm}
                         style={{pointerEvents: showForm ? 'none' : 'auto'}}
@@ -251,7 +251,7 @@ const ContactsTab = ({ id_adulto_mayor, nombreAdulto }) => {
                                             <div className="btn-group btn-group-sm" role="group">
                                                 {canWrite && (
                                                     <button
-                                                        className="btn btn-outline-primary"
+                                                        className="btn-standard-primary btn-edit"
                                                         onClick={() => handleEdit(contacto)}
                                                         title="Editar"
                                                         disabled={showForm}
@@ -263,7 +263,7 @@ const ContactsTab = ({ id_adulto_mayor, nombreAdulto }) => {
                                                 )}
                                                 {canDelete && (
                                                     <button
-                                                        className="btn btn-outline-danger"
+                                                        className="btn-standard-danger btn-delete"
                                                         onClick={() => handleDelete(contacto)}
                                                         title="Eliminar"
                                                     >

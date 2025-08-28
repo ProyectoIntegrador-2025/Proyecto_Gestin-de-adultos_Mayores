@@ -281,7 +281,7 @@ const GestionUsuarios = () => {
                 <div className="alert alert-danger">
                     <h4>Error</h4>
                     <p>{error}</p>
-                    <button className="btn btn-primary" onClick={loadData}>
+                    <button className="btn-standard-primary" onClick={loadData}>
                         Reintentar
                     </button>
                 </div>
@@ -301,7 +301,7 @@ const GestionUsuarios = () => {
                         {trabajadores.filter(t => t.activo).length} Activos
                     </div>
                     <button 
-                        className="btn btn-primary"
+                        className="btn-standard-success btn-add"
                         onClick={() => setShowCreateModal(true)}
                     >
                         <i className="bi bi-plus-circle me-2"></i>
@@ -393,7 +393,7 @@ const GestionUsuarios = () => {
                                         <td>
                                             <div className="btn-group" role="group">
                                                 <button
-                                                    className="btn btn-sm btn-outline-primary"
+                                                    className="btn-standard-primary btn-edit"
                                                     title="Editar trabajador"
                                                     onClick={() => openEditModal(trabajador)}
                                                 >
@@ -401,7 +401,7 @@ const GestionUsuarios = () => {
                                                 </button>
                                                 
                                                 <button
-                                                    className="btn btn-sm btn-outline-info"
+                                                    className="btn-standard-primary btn-edit"
                                                     title="Cambiar contraseña"
                                                     onClick={() => openPasswordModal(trabajador)}
                                                 >
@@ -411,7 +411,7 @@ const GestionUsuarios = () => {
                                                 {trabajador.activo ? (
                                                     trabajador.id !== user?.id && (
                                                         <button
-                                                            className="btn btn-sm btn-outline-danger"
+                                                            className="btn-standard-danger btn-delete"
                                                             title="Desactivar trabajador"
                                                             onClick={() => handleDelete(trabajador)}
                                                         >
@@ -420,7 +420,7 @@ const GestionUsuarios = () => {
                                                     )
                                                 ) : (
                                                     <button
-                                                        className="btn btn-sm btn-outline-success"
+                                                        className="btn-standard-success btn-add"
                                                         title="Reactivar trabajador"
                                                         onClick={() => handleReactivate(trabajador)}
                                                     >
@@ -572,12 +572,12 @@ const GestionUsuarios = () => {
                                 <div className="modal-footer">
                                     <button 
                                         type="button" 
-                                        className="btn btn-secondary"
+                                        className="btn-standard-secondary"
                                         onClick={() => { setShowCreateModal(false); resetForm(); }}
                                     >
                                         Cancelar
                                     </button>
-                                    <button type="submit" className="btn btn-primary">
+                                    <button type="submit" className="btn-standard-success">
                                         Crear Trabajador
                                     </button>
                                 </div>
@@ -707,12 +707,12 @@ const GestionUsuarios = () => {
                                 <div className="modal-footer">
                                     <button 
                                         type="button" 
-                                        className="btn btn-secondary"
+                                        className="btn-standard-secondary"
                                         onClick={() => { setShowEditModal(false); resetForm(); }}
                                     >
                                         Cancelar
                                     </button>
-                                    <button type="submit" className="btn btn-primary">
+                                    <button type="submit" className="btn-standard-success">
                                         Actualizar Trabajador
                                     </button>
                                 </div>
@@ -776,12 +776,12 @@ const GestionUsuarios = () => {
                                 <div className="modal-footer">
                                     <button 
                                         type="button" 
-                                        className="btn btn-secondary"
+                                        className="btn-standard-secondary"
                                         onClick={() => { setShowPasswordModal(false); resetPasswordForm(); }}
                                     >
                                         Cancelar
                                     </button>
-                                    <button type="submit" className="btn btn-warning">
+                                    <button type="submit" className="btn-standard-primary btn-edit">
                                         <i className="bi bi-key me-2"></i>
                                         Cambiar Contraseña
                                     </button>

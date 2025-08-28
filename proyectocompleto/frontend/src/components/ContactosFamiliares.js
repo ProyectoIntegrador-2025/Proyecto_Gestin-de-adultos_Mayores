@@ -135,7 +135,7 @@ const ContactosFamiliares = () => {
     <div className="container mt-4">
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h2>Contactos Familiares</h2>
-        {canWrite && <button className="btn btn-primary" onClick={openModal}><i className="bi bi-person-plus"></i> Nuevo Contacto</button>}
+        {canWrite && <button className="btn-standard-success btn-add" onClick={openModal}>Nuevo Contacto</button>}
       </div>
       <input
         type="text"
@@ -173,8 +173,8 @@ const ContactosFamiliares = () => {
                     <td>{adulto ? adulto.nombre_completo : contacto.adulto_mayor_codigo}</td>
                     {canWrite && (
                       <td>
-                        <button className="btn btn-sm btn-warning me-2" onClick={() => handleEdit(contacto)}><i className="bi bi-pencil-square"></i></button>
-                        {canDelete && <button className="btn btn-sm btn-danger" onClick={() => handleDelete(contacto.id_contacto, contacto.nombre)}><i className="bi bi-trash"></i></button>}
+                        <button className="btn-standard-primary btn-sm btn-edit me-2" onClick={() => handleEdit(contacto)}>Editar</button>
+                        {canDelete && <button className="btn-standard-danger btn-sm btn-delete" onClick={() => handleDelete(contacto.id_contacto, contacto.nombre)}>Eliminar</button>}
                       </td>
                     )}
                   </tr>
@@ -223,8 +223,8 @@ const ContactosFamiliares = () => {
                   </div>
                 </div>
                 <div className="modal-footer">
-                  <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancelar</button>
-                  <button type="submit" className="btn btn-primary">{editingContacto ? 'Actualizar' : 'Registrar'}</button>
+                  <button type="button" className="btn-standard-secondary" onClick={() => setShowModal(false)}>Cancelar</button>
+                  <button type="submit" className="btn-standard-success">{editingContacto ? 'Actualizar' : 'Registrar'}</button>
                 </div>
               </form>
             </div>

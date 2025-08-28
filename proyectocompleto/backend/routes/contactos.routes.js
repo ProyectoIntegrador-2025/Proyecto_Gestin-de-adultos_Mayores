@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const contactosController = require('../controllers/contactos.controller');
-const contactosSimpleController = require('../controllers/contactos-simple.controller');
 
 // Importar middlewares de autenticación
 const { 
@@ -18,8 +17,6 @@ const {
 
 // Endpoints de prueba sin autenticación
 router.get('/test', contactosController.test);
-router.get('/test-db', contactosSimpleController.testDatabase);
-router.get('/test-simple/:id_adulto', contactosSimpleController.getContactosByAdultoSimple);
 
 // GET /api/adultos/:id_adulto/contactos?search=&page=&pageSize=
 // Versión temporal sin autenticación para debug

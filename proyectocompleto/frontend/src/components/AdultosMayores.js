@@ -185,10 +185,9 @@ const AdultosMayores = () => {
                 </div>
                 {canWrite && (
                     <button 
-                        className="modern-btn btn-primary-modern" 
+                        className="btn-standard-success btn-add" 
                         onClick={openModal}
                     >
-                        <i className="bi bi-plus-circle"></i>
                         Nuevo Adulto Mayor
                     </button>
                 )}
@@ -321,7 +320,7 @@ const AdultosMayores = () => {
                                             <td>
                                                 <div className="d-flex gap-1">
                                                     <button
-                                                        className="btn btn-info btn-sm"
+                                                        className="btn-standard-primary btn-sm btn-view"
                                                         onClick={() => navigate(`/adultos-mayores/${adulto.codigo}`)}
                                                         title="Ver detalle y contactos"
                                                     >
@@ -329,7 +328,7 @@ const AdultosMayores = () => {
                                                     </button>
                                                     {canWrite && (
                                                         <button
-                                                            className="btn btn-outline-primary btn-sm"
+                                                            className="btn-standard-primary btn-sm btn-edit"
                                                             onClick={() => handleEdit(adulto)}
                                                             title="Editar"
                                                         >
@@ -338,7 +337,7 @@ const AdultosMayores = () => {
                                                     )}
                                                     {canDelete && (
                                                         <button
-                                                            className="btn btn-danger btn-sm"
+                                                            className="btn-standard-danger btn-sm btn-delete"
                                                             onClick={() => handleDelete(adulto.codigo, `${adulto.nombre} ${adulto.apellido}`)}
                                                             title="Eliminar"
                                                         >
@@ -526,12 +525,12 @@ const AdultosMayores = () => {
                                 <div className="modal-footer">
                                     <button
                                         type="button"
-                                        className="btn btn-secondary"
+                                        className="btn-standard-secondary"
                                         onClick={() => setShowModal(false)}
                                     >
                                         Cancelar
                                     </button>
-                                    <button type="submit" className="btn btn-primary">
+                                    <button type="submit" className="btn-standard-success">
                                         <i className="bi bi-check-circle me-2"></i>
                                         {editingAdulto ? 'Actualizar' : 'Registrar'}
                                     </button>

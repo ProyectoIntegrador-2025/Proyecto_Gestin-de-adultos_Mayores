@@ -128,7 +128,7 @@ const HistorialMedico = () => {
     <div className="container mt-4">
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h2>Historial Médico</h2>
-        {canWrite && <button className="btn btn-primary" onClick={openModal}><i className="bi bi-plus-circle"></i> Nuevo Registro</button>}
+        {canWrite && <button className="btn-standard-success btn-add" onClick={openModal}><i className="bi bi-plus-circle"></i> Nuevo Registro</button>}
       </div>
       <input
         type="text"
@@ -164,8 +164,8 @@ const HistorialMedico = () => {
                     <td>{adulto ? adulto.nombre_completo : registro.adulto_mayor_codigo}</td>
                     {canWrite && (
                       <td>
-                        <button className="btn btn-sm btn-warning me-2" onClick={() => handleEdit(registro)}><i className="bi bi-pencil-square"></i></button>
-                        {canDelete && <button className="btn btn-sm btn-danger" onClick={() => handleDelete(registro.id_historial)}><i className="bi bi-trash"></i></button>}
+                        <button className="btn-standard-primary btn-edit me-2" onClick={() => handleEdit(registro)}><i className="bi bi-pencil-square"></i></button>
+                        {canDelete && <button className="btn-standard-danger btn-delete" onClick={() => handleDelete(registro.id_historial)}><i className="bi bi-trash"></i></button>}
                       </td>
                     )}
                   </tr>
@@ -210,8 +210,8 @@ const HistorialMedico = () => {
                   </div>
                 </div>
                 <div className="modal-footer">
-                  <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancelar</button>
-                  <button type="submit" className="btn btn-primary">{editingRegistro ? 'Actualizar' : 'Registrar'}</button>
+                  <button type="button" className="btn-standard-secondary" onClick={() => setShowModal(false)}>Cancelar</button>
+                  <button type="submit" className="btn-standard-success">{editingRegistro ? 'Actualizar' : 'Registrar'}</button>
                 </div>
               </form>
             </div>

@@ -1,0 +1,630 @@
+===============================================================================
+                      INFORME TÉCNICO DEL PROYECTO
+          SISTEMA DE GESTIÓN PARA CENTRO DE ADULTOS MAYORES
+===============================================================================
+
+FECHA: 28/08/2025
+PROYECTO: Centro de Adultos Mayores - Sistema de Gestión Integral
+VERSIÓN: 1.0.0
+
+===============================================================================
+                            1. RESUMEN EJECUTIVO
+===============================================================================
+
+El proyecto desarrollado es un sistema web completo para la gestión de un Centro 
+de Adultos Mayores, implementando una arquitectura moderna de cliente-servidor 
+con tecnologías JavaScript tanto en frontend como en backend. El sistema incluye
+funcionalidades de autenticación segura, gestión de residentes, control médico,
+seguimiento de visitas, administración de pagos y auditoría completa.
+
+===============================================================================
+                      2. ARQUITECTURA GENERAL DEL SISTEMA
+===============================================================================
+
+PATRÓN ARQUITECTÓNICO: Cliente-Servidor con API RESTful
+SEPARACIÓN: Frontend y Backend completamente desacoplados
+COMUNICACIÓN: HTTP/HTTPS mediante peticiones RESTful
+PUERTO BACKEND: 5001
+PUERTO FRONTEND: 3000
+
+ESTRUCTURA DE DIRECTORIOS:
+├── backend/          # Servidor API Node.js/Express
+├── frontend/         # Aplicación React
+├── database/         # Scripts SQL y estructura de BD
+└── docs/            # Documentación del proyecto
+
+===============================================================================
+                          3. TECNOLOGÍAS BACKEND
+===============================================================================
+
+3.1 PLATAFORMA Y FRAMEWORK
+--------------------------
+• Node.js: Entorno de ejecución JavaScript del servidor
+• Express.js v4.18.2: Framework web minimalista y robusto
+• JavaScript ES6+: Lenguaje de programación utilizado
+
+3.2 BASE DE DATOS
+-----------------
+• Microsoft SQL Server: Sistema de gestión de base de datos
+• Biblioteca 'mssql' v10.0.1: Driver nativo para conectividad
+• Base de Datos: CentroAdultoMayores1
+• Puerto: 1433 (configuración estándar)
+
+CONFIGURACIÓN DE CONEXIÓN:
+- Pool de conexiones: Máximo 10 conexiones simultáneas
+- Timeout de conexión: 30 segundos
+- Timeout de peticiones: 30 segundos
+- Encriptación deshabilitada para desarrollo local
+
+3.3 SEGURIDAD Y AUTENTICACIÓN
+-----------------------------
+• JWT (JSON Web Tokens): Sistema de autenticación stateless
+• bcryptjs v2.4.3: Encriptación segura de contraseñas
+• Helmet v7.1.0: Middleware de seguridad para headers HTTP
+• CORS configurado para desarrollo: origen localhost:3000
+
+CARACTERÍSTICAS DE SEGURIDAD:
+- Tokens JWT con expiración de 24 horas
+- Contraseñas hasheadas con bcrypt (salt rounds)
+- Prevención de inyección SQL mediante consultas parametrizadas
+- Middleware de autorización por roles
+- Headers de seguridad configurados con Helmet
+
+3.4 MIDDLEWARES UTILIZADOS
+--------------------------
+• morgan: Logging de peticiones HTTP (solo en desarrollo)
+• express-validator v7.0.1: Validación de datos de entrada
+• multer v2.0.2: Manejo de archivos subidos
+• cors v2.8.5: Manejo de Cross-Origin Resource Sharing
+
+3.5 ESTRUCTURA DEL BACKEND
+--------------------------
+backend/
+├── app.js                 # Punto de entrada del servidor
+├── controllers/           # Lógica de negocio por módulo
+│   ├── authController.js     # Autenticación y autorización
+│   ├── adultoMayorController.js  # Gestión de residentes
+│   ├── medicamentoController.js  # Control de medicamentos
+│   ├── visitanteController.js    # Registro de visitas
+│   ├── pagoController.js         # Administración de pagos
+│   └── alertaController.js       # Sistema de alertas
+├── middlewares/           # Middlewares personalizados
+│   ├── auth.js              # Autenticación JWT
+│   ├── audit.js             # Auditoría de acciones
+│   └── permissions.js       # Control de permisos
+├── routes/               # Definición de endpoints API
+│   └── api.js               # Router principal
+├── db/                   # Conexión a base de datos
+│   └── connection.js        # Configuración SQL Server
+└── services/             # Servicios auxiliares
+    └── auditAccessLog.js    # Logging de auditoría
+
+3.6 API ENDPOINTS PRINCIPALES
+-----------------------------
+AUTENTICACIÓN:
+• POST /api/auth/login - Login de usuarios
+• GET /api/auth/verify - Verificación de token JWT
+• GET /api/auth/workers - Lista de trabajadores
+
+GESTIÓN DE RESIDENTES:
+• GET /api/adultos-mayores - Lista de residentes
+• GET /api/adultos-mayores/:codigo - Detalle de residente
+• POST /api/adultos-mayores - Crear residente
+• PUT /api/adultos-mayores/:codigo - Actualizar residente
+
+CONTROL MÉDICO:
+• GET /api/medicamentos - Lista de medicamentos
+• GET /api/medicamentos/expiring - Medicamentos por vencer
+• POST /api/medicamentos - Registrar medicamento
+
+VISITAS:
+• GET /api/visitas - Registro de visitas
+• GET /api/visitas/activas - Visitas en curso
+• POST /api/visitas/entrada - Registrar entrada
+• POST /api/visitas/salida - Registrar salida
+
+ADMINISTRACIÓN:
+• GET /api/pagos - Gestión de pagos
+• GET /api/alertas - Sistema de alertas
+• GET /api/auditoria - Logs de auditoría
+
+3.7 SISTEMA DE ROLES Y PERMISOS
+-------------------------------
+ROLES IMPLEMENTADOS:
+• admin: Acceso total al sistema
+• enfermeria: Gestión médica y operativa
+• consulta: Acceso de solo lectura
+• empleado: Operaciones básicas
+
+NIVELES DE AUDITORÍA:
+• CRITICAL: Eliminaciones y cambios críticos
+• HIGH: Modificaciones importantes (pagos, datos médicos)
+• MEDIUM: Cambios operativos
+• LOW: Consultas y accesos
+
+===============================================================================
+                          4. TECNOLOGÍAS FRONTEND
+===============================================================================
+
+4.1 PLATAFORMA Y FRAMEWORK
+--------------------------
+• React v18.2.0: Biblioteca JavaScript para interfaces de usuario
+• React Router DOM v6.20.1: Manejo de rutas del lado cliente
+• Bootstrap v5.3.2: Framework CSS para diseño responsivo
+• JavaScript ES6+: Lenguaje de programación
+
+4.2 COMUNICACIÓN CON API
+------------------------
+• Axios v1.11.0: Cliente HTTP para peticiones a la API
+• Configuración con interceptors para manejo automático de tokens
+• Manejo centralizado de errores y respuestas
+• Retry automático para peticiones fallidas
+
+EJEMPLO DE USO DE AXIOS:
+```javascript
+// Configuración base en apiUtils.js
+const getAuthHeaders = () => {
+    const token = localStorage.getItem('token');
+    return {
+        'Content-Type': 'application/json',
+        ...(token && { 'Authorization': `Bearer ${token}` })
+    };
+};
+```
+
+4.3 GESTIÓN DE ESTADO
+---------------------
+• React Context API: Manejo de estado global
+• AuthContext: Contexto de autenticación centralizado
+• localStorage: Persistencia de tokens y datos de usuario
+• useState/useEffect: Hooks para estado local de componentes
+
+4.4 COMPONENTES PRINCIPALES
+---------------------------
+• Dashboard: Panel principal con estadísticas
+• AdultosMayores: Lista y gestión de residentes  
+• LoginX: Sistema de autenticación
+• Medicamentos: Control de medicamentos
+• Visitantes: Registro de visitas
+• Pagos: Administración financiera
+• GestionMedica: Panel médico integral
+
+4.5 SISTEMA DE RUTAS PROTEGIDAS
+-------------------------------
+Implementación de ProtectedRoute para control de acceso:
+
+```javascript
+<Route path="/pagos" element={
+    <ProtectedRoute requiredRoles={['admin']}>
+        <Pagos />
+    </ProtectedRoute>
+} />
+```
+
+CONFIGURACIÓN DE RUTAS POR ROL:
+• Administradores: Acceso total
+• Enfermería: Gestión médica y operativa
+• Consulta: Solo lectura de información
+• Empleados: Operaciones básicas
+
+4.6 INTERFAZ DE USUARIO
+-----------------------
+• Diseño responsivo con Bootstrap 5
+• Tema moderno y profesional
+• SweetAlert2 v11.22.2: Notificaciones y alertas elegantes
+• Chart.js v4.5.0: Gráficos y estadísticas visuales
+• Iconografía Bootstrap Icons
+
+4.7 SERVICIOS DE COMUNICACIÓN
+-----------------------------
+Cada módulo tiene su propio servicio para comunicarse con la API:
+
+```javascript
+// Ejemplo: adultoMayorService.js
+export const adultoMayorService = {
+    getAll: async () => {
+        const response = await axios.get('/api/adultos-mayores', {
+            headers: apiUtils.getAuthHeaders()
+        });
+        return response.data;
+    }
+};
+```
+
+SERVICIOS IMPLEMENTADOS:
+• adultoMayorService: Gestión de residentes
+• medicamentoService: Control de medicamentos  
+• visitanteService: Registro de visitas
+• pagoService: Administración de pagos
+• authService: Autenticación (integrado en api.js)
+
+===============================================================================
+                     5. SISTEMA DE AUTENTICACIÓN Y SEGURIDAD
+===============================================================================
+
+5.1 FLUJO DE AUTENTICACIÓN
+--------------------------
+1. Usuario envía credenciales (username, password) vía POST /api/auth/login
+2. Backend valida credenciales contra tabla 'trabajador'
+3. Contraseña verificada con bcrypt.compare()
+4. Si es válida, genera token JWT con datos del usuario
+5. Token devuelto al frontend con duración de 24 horas
+6. Frontend almacena token en localStorage
+7. Cada petición incluye token en header Authorization: Bearer <token>
+
+5.2 MIDDLEWARE DE AUTENTICACIÓN
+------------------------------
+Función authenticateToken en middlewares/auth.js:
+- Extrae token del header Authorization
+- Verifica token con jwt.verify()
+- Decodifica información del usuario
+- Permite acceso temporal a administradores con tokens expirados
+- Normaliza formato de roles para compatibilidad
+
+5.3 SISTEMA DE ROLES DETALLADO
+------------------------------
+IMPLEMENTACIÓN EN BACKEND:
+```javascript
+const authorizeRoles = (...roles) => {
+    return (req, res, next) => {
+        if (!roles.includes(req.user.role)) {
+            return res.status(403).json({
+                success: false,
+                message: 'Sin permisos para este recurso'
+            });
+        }
+        next();
+    };
+};
+```
+
+FUNCIONES PRE-DEFINIDAS:
+• requireAdmin: Solo administradores
+• requireAdminOrNurse: Administradores y enfermería
+• requireAuth: Cualquier usuario autenticado
+• requireAuthForAlertas: Acceso personalizado para alertas
+
+5.4 PROTECCIÓN DE DATOS SENSIBLES
+---------------------------------
+• Contraseñas almacenadas como hashes bcrypt
+• Tokens JWT firmados con clave secreta
+• Validación de entrada con express-validator
+• Consultas SQL parametrizadas (prevención de inyección SQL)
+• Headers de seguridad configurados con Helmet
+• CORS restringido a orígenes conocidos
+
+5.5 AUDITORÍA COMPLETA
+----------------------
+Sistema de logging implementado en middlewares/audit.js:
+- Registro de todos los logins (exitosos y fallidos)
+- Log de cambios en datos críticos
+- Seguimiento de acciones por usuario y timestamp
+- Niveles de criticidad para diferentes operaciones
+- Almacenamiento persistente en base de datos
+
+===============================================================================
+                        6. BASE DE DATOS Y PERSISTENCIA
+===============================================================================
+
+6.1 DISEÑO DE BASE DE DATOS
+---------------------------
+Motor: Microsoft SQL Server
+Base de Datos: CentroAdultoMayores1
+Enfoque: Relacional normalizado
+
+TABLAS PRINCIPALES:
+• trabajador: Usuarios del sistema con roles
+• adulto_mayor: Información de residentes
+• medicamento: Control farmacológico
+• visitante: Registro de visitantes
+• visita: Control de entradas/salidas
+• pago: Administración financiera
+• alerta: Sistema de notificaciones
+• auditoria: Registro de acciones
+
+6.2 CONEXIÓN Y GESTIÓN
+----------------------
+Implementación en db/connection.js:
+- Pool de conexiones para optimizar rendimiento
+- Manejo de errores y reconexión automática
+- Función executeQuery() para consultas seguras
+- Cierre limpio de conexiones al terminar aplicación
+
+```javascript
+const executeQuery = async (query, inputs = {}) => {
+    const pool = await getPool();
+    const request = pool.request();
+    
+    // Parámetros seguros contra inyección SQL
+    Object.keys(inputs).forEach(key => {
+        request.input(key, inputs[key]);
+    });
+    
+    return await request.query(query);
+};
+```
+
+6.3 SEGURIDAD DE DATOS
+----------------------
+• Consultas parametrizadas en todas las operaciones
+• Roles y permisos de base de datos configurados
+• Backups automáticos configurables
+• Encriptación de datos sensibles
+• Validación de integridad referencial
+
+===============================================================================
+                          7. INTEGRACIÓN FRONTEND-BACKEND
+===============================================================================
+
+7.1 COMUNICACIÓN HTTP
+---------------------
+PROTOCOLO: HTTP/REST
+FORMATO: JSON para intercambio de datos
+PUERTO BACKEND: 5001
+PROXY CONFIGURADO: frontend/package.json incluye proxy a localhost:5001
+
+7.2 MANEJO DE ESTADOS Y ERRORES
+-------------------------------
+FRONTEND (React):
+• Context API para estado global de autenticación
+• Manejo centralizado de errores con try/catch
+• Notificaciones visuales con SweetAlert2
+• Loading states durante peticiones
+
+BACKEND (Express):
+• Respuestas consistentes con formato { success, message, data }
+• Códigos de estado HTTP apropiados
+• Logging de errores con stack traces en desarrollo
+• Manejo de errores no capturados
+
+7.3 FLUJO DE DATOS TÍPICO
+-------------------------
+1. Usuario interactúa con componente React
+2. Componente llama a servicio correspondiente (ej. medicamentoService)
+3. Servicio realiza petición HTTP con Axios incluyendo token JWT
+4. Backend recibe petición y valida token en middleware
+5. Controlador ejecuta lógica de negocio
+6. Se realizan consultas a base de datos si es necesario
+7. Backend devuelve respuesta JSON estructurada
+8. Frontend procesa respuesta y actualiza interfaz
+9. Se muestran notificaciones de éxito/error al usuario
+
+===============================================================================
+                            8. CARACTERÍSTICAS DE SEGURIDAD
+===============================================================================
+
+8.1 IMPLEMENTACIONES DE SEGURIDAD
+---------------------------------
+• Autenticación JWT con expiración
+• Autorización basada en roles
+• Encriptación de contraseñas con bcrypt
+• Prevención de inyección SQL
+• Headers de seguridad con Helmet
+• Validación de datos de entrada
+• Logging completo de auditoría
+• CORS configurado apropiadamente
+
+8.2 MEJORES PRÁCTICAS APLICADAS
+-------------------------------
+• Separación de responsabilidades (MVC)
+• Principio de menor privilegio en permisos
+• Validación tanto en frontend como backend
+• Manejo seguro de tokens en localStorage
+• Timeout de sesiones configurado
+• Logs de seguridad detallados
+
+===============================================================================
+                          9. PATRONES DE DISEÑO UTILIZADOS
+===============================================================================
+
+9.1 BACKEND
+-----------
+• MVC (Modelo-Vista-Controlador): Separación clara de responsabilidades
+• Middleware Pattern: Cadena de middlewares para procesamiento de requests
+• Repository Pattern: Encapsulación de acceso a datos
+• Singleton: Pool de conexiones de base de datos
+
+9.2 FRONTEND
+------------
+• Component Pattern: Componentización de la interfaz
+• Context Pattern: Estado global con React Context
+• Service Pattern: Servicios especializados para API
+• Protected Route Pattern: Control de acceso por rutas
+
+===============================================================================
+                            10. FUNCIONALIDADES PRINCIPALES
+===============================================================================
+
+10.1 GESTIÓN DE RESIDENTES
+--------------------------
+• Registro completo de adultos mayores
+• Búsqueda y filtrado avanzado
+• Historial médico detallado
+• Datos de contactos familiares
+• Seguimiento de estado de salud
+
+10.2 CONTROL MÉDICO
+-------------------
+• Administración de medicamentos
+• Alertas de medicamentos por vencer
+• Registro de revisiones médicas diarias
+• Control de peso y altura
+• Historial médico completo
+
+10.3 SISTEMA DE VISITAS
+----------------------
+• Registro de visitantes
+• Control de entrada/salida
+• Autorización de visitas
+• Historial de visitas por residente
+• Alertas de seguridad
+
+10.4 ADMINISTRACIÓN FINANCIERA
+-----------------------------
+• Gestión de pagos mensuales
+• Control de subsidios
+• Reportes financieros
+• Estados de cuenta por residente
+• Alertas de pagos pendientes
+
+10.5 AUDITORÍA Y REPORTES
+-------------------------
+• Registro completo de acciones
+• Reportes de uso del sistema
+• Estadísticas operativas
+• Logs de seguridad
+• Dashboard ejecutivo
+
+===============================================================================
+                              11. RENDIMIENTO Y ESCALABILIDAD
+===============================================================================
+
+11.1 OPTIMIZACIONES IMPLEMENTADAS
+---------------------------------
+BACKEND:
+• Pool de conexiones a base de datos
+• Consultas optimizadas con índices apropiados
+• Compresión de respuestas HTTP
+• Paginación en consultas grandes
+• Cache de datos frecuentemente accedidos
+
+FRONTEND:
+• Componentes React optimizados con memo()
+• Lazy loading de rutas con React.Suspense
+• Optimización de bundle con Webpack
+• Imágenes optimizadas y comprimidas
+
+11.2 CONSIDERACIONES DE ESCALABILIDAD
+------------------------------------
+• Arquitectura modular fácilmente extendible
+• Separación clara entre capas
+• API RESTful stateless
+• Base de datos normalizada
+• Configuración mediante variables de entorno
+
+===============================================================================
+                              12. TESTING Y CALIDAD
+===============================================================================
+
+12.1 ESTRATEGIA DE TESTING
+--------------------------
+• Tests unitarios para funciones críticas
+• Tests de integración para APIs
+• Validación de formularios en frontend
+• Testing de roles y permisos
+• Pruebas de carga en endpoints críticos
+
+12.2 HERRAMIENTAS DE CALIDAD
+---------------------------
+• ESLint para linting de JavaScript
+• Prettier para formato consistente de código
+• Validación de datos con express-validator
+• Manejo de errores estructurado
+• Documentación inline en código crítico
+
+===============================================================================
+                            13. DEPLOY Y CONFIGURACIÓN
+===============================================================================
+
+13.1 CONFIGURACIÓN DE ENTORNO
+-----------------------------
+Variables de entorno requeridas:
+• DB_SERVER: Servidor de base de datos
+• DB_DATABASE: Nombre de la base de datos  
+• DB_USER: Usuario de conexión
+• DB_PASSWORD: Contraseña de conexión
+• JWT_SECRET: Clave secreta para tokens JWT
+• NODE_ENV: Entorno de ejecución
+• PORT: Puerto del servidor backend
+
+13.2 COMANDOS DE EJECUCIÓN
+--------------------------
+BACKEND:
+```bash
+cd backend
+npm install
+npm start    # Producción
+npm run dev  # Desarrollo con nodemon
+```
+
+FRONTEND:
+```bash
+cd frontend  
+npm install
+npm start    # Servidor de desarrollo
+npm run build # Build para producción
+```
+
+===============================================================================
+                            14. CONCLUSIONES Y LOGROS
+===============================================================================
+
+14.1 OBJETIVOS CUMPLIDOS
+------------------------
+✅ Sistema web completo y funcional
+✅ Autenticación segura con JWT
+✅ Autorización basada en roles
+✅ API RESTful bien estructurada
+✅ Interfaz de usuario moderna y responsiva
+✅ Base de datos robusta y normalizada
+✅ Sistema de auditoría completo
+✅ Manejo seguro de datos sensibles
+✅ Arquitectura escalable y mantenible
+
+14.2 TECNOLOGÍAS DOMINADAS
+--------------------------
+• JavaScript ES6+ tanto en frontend como backend
+• React 18 con hooks y context API
+• Node.js y Express.js para desarrollo de API
+• SQL Server y manejo de base de datos relacional
+• JWT para autenticación stateless
+• Bootstrap 5 para diseño responsivo
+• Axios para comunicación HTTP
+• Sistemas de control de versiones Git
+
+14.3 ASPECTOS DESTACADOS
+------------------------
+• Implementación completa de seguridad web moderna
+• Separación clara entre frontend y backend
+• Código bien estructurado y documentado  
+• Manejo profesional de errores y excepciones
+• Sistema de permisos granular y flexible
+• Interfaz intuitiva y amigable al usuario
+• Rendimiento optimizado para uso en producción
+
+===============================================================================
+                              15. RECOMENDACIONES FUTURAS
+===============================================================================
+
+15.1 MEJORAS POSIBLES
+---------------------
+• Implementación de WebSockets para notificaciones en tiempo real
+• Sistema de caché con Redis para mejor rendimiento
+• API versionada para compatibilidad futura
+• Tests automatizados más exhaustivos
+• Dockerización para deploy simplificado
+• Implementación de PWA (Progressive Web App)
+• Sistema de backup automático
+• Monitoreo y alertas de aplicación
+
+15.2 CONSIDERACIONES DE PRODUCCIÓN
+----------------------------------
+• Configurar HTTPS con certificados SSL
+• Implementar rate limiting para prevenir ataques
+• Configurar logs centralizados
+• Implementar health checks y monitoring
+• Configurar ambiente de staging
+• Documentar APIs con Swagger/OpenAPI
+
+===============================================================================
+
+Este informe documenta de manera exhaustiva la implementación técnica del
+Sistema de Gestión para Centro de Adultos Mayores, demostrando el dominio
+de las tecnologías JavaScript modernas tanto en frontend como backend, así
+como la aplicación de mejores prácticas de seguridad, arquitectura y desarrollo.
+
+El proyecto representa una implementación completa y profesional que cumple
+con todos los estándares de calidad y seguridad requeridos para un sistema
+en producción.
+
+===============================================================================

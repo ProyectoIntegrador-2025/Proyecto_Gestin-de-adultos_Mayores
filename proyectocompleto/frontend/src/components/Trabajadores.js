@@ -116,7 +116,7 @@ const Trabajadores = () => {
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2>Gestión de Trabajadores</h2>
         {canWrite && (
-          <button className="btn btn-primary" onClick={openModal}>
+          <button className="btn-standard-success btn-add" onClick={openModal}>
             <i className="fas fa-plus me-2"></i>
             Nuevo Trabajador
           </button>
@@ -185,7 +185,7 @@ const Trabajadores = () => {
                             <div className="btn-group">
                               {canWrite && (
                                 <button
-                                  className="btn btn-sm btn-outline-primary"
+                                  className="btn-standard-primary btn-edit"
                                   onClick={() => handleEdit(trabajador)}
                                   title="Editar"
                                 >
@@ -194,7 +194,7 @@ const Trabajadores = () => {
                               )}
                               {canDelete && (
                                 <button
-                                  className="btn btn-sm btn-outline-danger"
+                                  className="btn-standard-danger btn-delete"
                                   onClick={() => handleDelete(trabajador.id)}
                                   title="Eliminar"
                                 >
@@ -306,12 +306,12 @@ const Trabajadores = () => {
                 <div className="modal-footer">
                   <button
                     type="button"
-                    className="btn btn-secondary"
+                    className="btn-standard-secondary"
                     onClick={() => setShowModal(false)}
                   >
                     Cancelar
                   </button>
-                  <button type="submit" className="btn btn-primary">
+                  <button type="submit" className="btn-standard-success">
                     {editingTrabajador ? 'Actualizar' : 'Guardar'}
                   </button>
                 </div>

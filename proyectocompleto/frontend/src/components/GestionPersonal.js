@@ -298,7 +298,7 @@ const GestionPersonal = () => {
                 </div>
                 {canCreate && (
                     <button
-                        className="btn btn-primary"
+                        className="btn-standard-success btn-add"
                         onClick={() => {
                             resetForm();
                             setShowCreateModal(true);
@@ -353,7 +353,7 @@ const GestionPersonal = () => {
                         </div>
                         <div className="col-md-2 d-flex align-items-end">
                             <button
-                                className="btn btn-outline-secondary w-100"
+                                className="btn-standard-secondary w-100"
                                 onClick={() => {
                                     setSearchTerm('');
                                     setFilterRole('');
@@ -474,7 +474,7 @@ const GestionPersonal = () => {
                                             <td>
                                                 <div className="btn-group btn-group-sm">
                                                     <button
-                                                        className="btn btn-outline-info"
+                                                        className="btn-standard-primary btn-view"
                                                         onClick={() => openDetailsModal(persona)}
                                                         title="Ver detalles"
                                                     >
@@ -483,7 +483,7 @@ const GestionPersonal = () => {
                                                     
                                                     {canEdit && (
                                                         <button
-                                                            className="btn btn-outline-primary"
+                                                            className="btn-standard-primary btn-edit"
                                                             onClick={() => openEditModal(persona)}
                                                             title="Editar"
                                                         >
@@ -493,7 +493,7 @@ const GestionPersonal = () => {
                                                     
                                                     {canManagePasswords && (
                                                         <button
-                                                            className="btn btn-outline-warning"
+                                                            className="btn-standard-primary btn-edit"
                                                             onClick={() => openPasswordModal(persona)}
                                                             title="Cambiar contraseña"
                                                         >
@@ -504,7 +504,7 @@ const GestionPersonal = () => {
                                                     {canDelete && (
                                                         persona.activo ? (
                                                             <button
-                                                                className="btn btn-outline-danger"
+                                                                className="btn-standard-danger btn-delete"
                                                                 onClick={() => handleDelete(persona.id)}
                                                                 title="Desactivar"
                                                             >
@@ -512,7 +512,7 @@ const GestionPersonal = () => {
                                                             </button>
                                                         ) : (
                                                             <button
-                                                                className="btn btn-outline-success"
+                                                                className="btn-standard-success btn-add"
                                                                 onClick={() => handleReactivate(persona.id)}
                                                                 title="Reactivar"
                                                             >
@@ -684,12 +684,12 @@ const GestionPersonal = () => {
                                 <div className="modal-footer">
                                     <button
                                         type="button"
-                                        className="btn btn-secondary"
+                                        className="btn-standard-secondary"
                                         onClick={() => setShowCreateModal(false)}
                                     >
                                         Cancelar
                                     </button>
-                                    <button type="submit" className="btn btn-primary">
+                                    <button type="submit" className="btn-standard-success">
                                         <i className="bi bi-save me-2"></i>
                                         Crear Personal
                                     </button>
@@ -797,12 +797,12 @@ const GestionPersonal = () => {
                                 <div className="modal-footer">
                                     <button
                                         type="button"
-                                        className="btn btn-secondary"
+                                        className="btn-standard-secondary"
                                         onClick={() => setShowEditModal(false)}
                                     >
                                         Cancelar
                                     </button>
-                                    <button type="submit" className="btn btn-primary">
+                                    <button type="submit" className="btn-standard-success">
                                         <i className="bi bi-save me-2"></i>
                                         Actualizar Personal
                                     </button>
@@ -865,12 +865,12 @@ const GestionPersonal = () => {
                                 <div className="modal-footer">
                                     <button
                                         type="button"
-                                        className="btn btn-secondary"
+                                        className="btn-standard-secondary"
                                         onClick={() => setShowPasswordModal(false)}
                                     >
                                         Cancelar
                                     </button>
-                                    <button type="submit" className="btn btn-warning">
+                                    <button type="submit" className="btn-standard-primary btn-edit">
                                         <i className="bi bi-key me-2"></i>
                                         Cambiar Contraseña
                                     </button>
@@ -957,7 +957,7 @@ const GestionPersonal = () => {
                             <div className="modal-footer">
                                 <button
                                     type="button"
-                                    className="btn btn-secondary"
+                                    className="btn-standard-secondary"
                                     onClick={() => setShowDetailsModal(false)}
                                 >
                                     Cerrar
@@ -965,7 +965,7 @@ const GestionPersonal = () => {
                                 {canEdit && (
                                     <button
                                         type="button"
-                                        className="btn btn-primary"
+                                        className="btn-standard-primary btn-edit"
                                         onClick={() => {
                                             setShowDetailsModal(false);
                                             openEditModal(selectedPersonal);

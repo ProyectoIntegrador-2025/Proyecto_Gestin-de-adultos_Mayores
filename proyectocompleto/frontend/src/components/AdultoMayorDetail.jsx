@@ -63,7 +63,7 @@ const AdultoMayorDetail = () => {
                 <h4>Adulto mayor no encontrado</h4>
                 <p>No se pudo encontrar la información del adulto mayor solicitado.</p>
                 <button 
-                    className="btn btn-primary"
+                    className="btn-standard-primary btn-view"
                     onClick={() => navigate('/adultos-mayores')}
                 >
                     Volver a la lista
@@ -80,7 +80,7 @@ const AdultoMayorDetail = () => {
                     <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                         <div className="d-flex align-items-center">
                             <button 
-                                className="btn btn-light btn-sm me-3"
+                                className="btn-standard-secondary btn-sm me-3"
                                 onClick={() => navigate('/adultos-mayores')}
                             >
                                 <i className="bi bi-arrow-left"></i>

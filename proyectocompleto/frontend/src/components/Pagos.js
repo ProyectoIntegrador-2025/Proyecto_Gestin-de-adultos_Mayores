@@ -165,7 +165,7 @@ const Pagos = () => {
     <div className="container mt-4">
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h2>Pagos y Subsidios</h2>
-        {canWrite && <button className="btn btn-primary" onClick={openModal}><i className="bi bi-plus-circle"></i> Nuevo Pago</button>}
+        {canWrite && <button className="btn-standard-success btn-add" onClick={openModal}>Nuevo Pago</button>}
       </div>
       <input
         type="text"
@@ -209,9 +209,9 @@ const Pagos = () => {
                     <td>{adulto ? (adulto.nombre_completo || `${adulto.nombre || ''} ${adulto.apellido || ''}`.trim()) : (pago.adulto_mayor_codigo || 'N/A')}</td>
                     {canWrite && (
                       <td>
-                        <button className="btn btn-sm btn-warning me-2" onClick={() => handleEdit(pago)}><i className="bi bi-pencil-square"></i></button>
-                        {canDelete && <button className="btn btn-sm btn-danger me-2" onClick={() => handleDelete(pago.id_pago)}><i className="bi bi-trash"></i></button>}
-                        {pago.pagado !== 'pagado' && <button className="btn btn-sm btn-success" onClick={() => handleMarcarPagado(pago.id_pago)}><i className="bi bi-cash-coin"></i> Marcar pagado</button>}
+                        <button className="btn-standard-primary btn-sm btn-edit" onClick={() => handleEdit(pago)}>Editar</button>
+                        {canDelete && <button className="btn-standard-danger btn-sm btn-delete" onClick={() => handleDelete(pago.id_pago)}>Eliminar</button>}
+                        {!(pago.pagado === 1 || pago.estado_pago === 'Pagado' || pago.estado_pago === 'pagado') && <button className="btn-standard-success btn-sm" onClick={() => handleMarcarPagado(pago.id_pago)}>Marcar pagado</button>}
                       </td>
                     )}
                   </tr>
@@ -260,8 +260,8 @@ const Pagos = () => {
                   </div>
                 </div>
                 <div className="modal-footer">
-                  <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancelar</button>
-                  <button type="submit" className="btn btn-primary">{editingPago ? 'Actualizar' : 'Registrar'}</button>
+                  <button type="button" className="btn-standard-secondary" onClick={() => setShowModal(false)}>Cancelar</button>
+                  <button type="submit" className="btn-standard-success">{editingPago ? 'Actualizar' : 'Registrar'}</button>
                 </div>
               </form>
             </div>

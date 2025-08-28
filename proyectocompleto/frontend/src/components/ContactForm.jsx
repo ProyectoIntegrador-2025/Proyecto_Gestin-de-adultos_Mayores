@@ -360,7 +360,7 @@ const ContactForm = ({ id_adulto_mayor, contacto, onSuccess, onCancel }) => {
                     <div className="modal-footer">
                         <button 
                             type="button" 
-                            className="btn btn-secondary"
+                            className="btn-standard-secondary"
                             onClick={handleCancel}
                             disabled={loading}
                         >
@@ -368,7 +368,7 @@ const ContactForm = ({ id_adulto_mayor, contacto, onSuccess, onCancel }) => {
                         </button>
                         <button 
                             type="submit" 
-                            className="btn btn-primary"
+                            className="btn-standard-success"
                             disabled={loading}
                         >
                             {loading ? (

@@ -141,7 +141,7 @@ const LoginX = () => {
 
                     <button
                         type="submit"
-                        className="btn btn-primary w-100 mb-3"
+                        className="btn-standard-success w-100 mb-3"
                         disabled={loading}
                     >
                         {loading ? (
@@ -161,7 +161,7 @@ const LoginX = () => {
                 <div className="text-center">
                     <button
                         type="button"
-                        className="btn btn-outline-secondary btn-sm"
+                        className="btn-standard-secondary btn-sm"
                         onClick={showDemoCredentials}
                     >
                         <i className="bi bi-info-circle me-1"></i>

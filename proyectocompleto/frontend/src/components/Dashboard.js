@@ -264,7 +264,7 @@ const Dashboard = () => {
                                                     </label>
                                                 </div>
                                                 <button 
-                                                    className="modern-btn modern-btn-ghost"
+                                                    className="btn-standard-secondary"
                                                     style={{
                                                         background: 'rgba(255, 255, 255, 0.1)',
                                                         color: 'white',
@@ -287,7 +287,7 @@ const Dashboard = () => {
                                     <div className="col-md-3">
                                         <div className="dropdown">
                                             <button 
-                                                className="modern-btn modern-btn-outline w-100"
+                                                className="btn-standard-primary w-100"
                                                 style={{
                                                     background: 'rgba(255, 255, 255, 0.1)',
                                                     color: 'white',
@@ -408,13 +408,13 @@ const Dashboard = () => {
                             <div className="col-md-6">
                                 <h6>Acciones rápidas:</h6>
                                 <div className="d-grid gap-2">
-                                    <Link to="/adultos-mayores" className="btn btn-outline-primary btn-sm">
+                                    <Link to="/adultos-mayores" className="btn-standard-primary btn-sm btn-view">
                                         <i className="bi bi-people me-2"></i>Ver Adultos Mayores
                                     </Link>
-                                    <Link to="/contactos-familiares" className="btn btn-outline-info btn-sm">
+                                    <Link to="/contactos-familiares" className="btn-standard-primary btn-sm btn-view">
                                         <i className="bi bi-person-lines-fill me-2"></i>Ver Contactos
                                     </Link>
-                                    <Link to="/visitas" className="btn btn-outline-success btn-sm">
+                                    <Link to="/visitas" className="btn-standard-primary btn-sm btn-view">
                                         <i className="bi bi-door-open me-2"></i>Ver Visitas
                                     </Link>
                                 </div>
@@ -468,7 +468,7 @@ const Dashboard = () => {
                                     <i className="bi bi-exclamation-triangle me-2"></i>
                                     Medicamentos por Vencer
                                 </h5>
-                                <Link to="/medicamentos" className="btn btn-sm btn-outline-primary">
+                                <Link to="/medicamentos" className="btn-standard-primary btn-sm btn-view">
                                     Ver todos
                                 </Link>
                             </div>
@@ -507,7 +507,7 @@ const Dashboard = () => {
                                 <i className="bi bi-door-open me-2"></i>
                                 Visitas Activas
                             </h5>
-                            <Link to="/visitas" className="btn btn-sm btn-outline-primary">
+                            <Link to="/visitas" className="btn-standard-primary btn-sm btn-view">
                                 Ver todas
                             </Link>
                         </div>
@@ -583,19 +583,19 @@ const Dashboard = () => {
                     <div className="section-body">
                         <div className="row">
                             <div className="col-md-3 mb-3">
-                                <Link to="/adultos-mayores" className="btn btn-outline-primary w-100">
+                                <Link to="/adultos-mayores" className="btn-standard-primary w-100 btn-view">
                                     <i className="bi bi-people d-block mb-2" style={{ fontSize: '2rem' }}></i>
                                     Gestionar Adultos Mayores
                                 </Link>
                             </div>
                             <div className="col-md-3 mb-3">
-                                <Link to="/medicamentos" className="btn btn-outline-success w-100">
+                                <Link to="/medicamentos" className="btn-standard-primary w-100 btn-view">
                                     <i className="bi bi-capsule d-block mb-2" style={{ fontSize: '2rem' }}></i>
                                     Medicamentos
                                 </Link>
                             </div>
                             <div className="col-md-3 mb-3">
-                                <Link to="/visitas" className="btn btn-outline-info w-100">
+                                <Link to="/visitas" className="btn-standard-primary w-100 btn-view">
                                     <i className="bi bi-door-open d-block mb-2" style={{ fontSize: '2rem' }}></i>
                                     Registro de Visitas
                                 </Link>

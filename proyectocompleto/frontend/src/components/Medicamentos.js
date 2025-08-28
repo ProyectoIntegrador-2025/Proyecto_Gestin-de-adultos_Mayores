@@ -177,8 +177,8 @@ const Medicamentos = () => {
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h2>Gestión de Medicamentos</h2>
         {canWrite && (
-          <button className="btn btn-primary" onClick={openModal}>
-            <i className="bi bi-plus-circle"></i> Nuevo Medicamento
+          <button className="btn-standard-success btn-add" onClick={openModal}>
+            Nuevo Medicamento
           </button>
         )}
       </div>
@@ -244,7 +244,7 @@ const Medicamentos = () => {
                       {canWrite && (
                         <td>
                           <button 
-                            className="btn btn-sm btn-outline-primary me-1" 
+                            className="btn-standard-primary btn-sm btn-edit" 
                             onClick={() => handleEdit(medicamento)}
                             title="Editar"
                           >
@@ -252,7 +252,7 @@ const Medicamentos = () => {
                           </button>
                           {canDelete && (
                             <button 
-                              className="btn btn-sm btn-outline-danger" 
+                              className="btn-standard-danger btn-sm btn-delete" 
                               onClick={() => handleDelete(medicamento.id_medicamento_rut)}
                               title="Eliminar"
                             >
@@ -368,10 +368,10 @@ const Medicamentos = () => {
                   </div>
                 </div>
                 <div className="modal-footer">
-                  <button type="button" className="btn btn-secondary" onClick={closeModal}>
+                  <button type="button" className="btn-standard-secondary" onClick={closeModal}>
                     Cancelar
                   </button>
-                  <button type="submit" className="btn btn-primary">
+                  <button type="submit" className="btn-standard-success">
                     {editingMedicamento ? 'Actualizar' : 'Guardar'}
                   </button>
                 </div>

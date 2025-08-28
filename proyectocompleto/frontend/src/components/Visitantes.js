@@ -143,7 +143,7 @@ const Visitantes = () => {
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h2 className="visitantes-title">Gestión de Visitas</h2>
         {canWrite && activeTab === 'visitas' && (
-          <button className="btn btn-registrar-entrada" onClick={abrirModalEntrada}>
+          <button className="btn-standard-success btn-add" onClick={abrirModalEntrada}>
             <i className="bi bi-door-open"></i> Registrar entrada
           </button>
         )}
@@ -238,7 +238,7 @@ const Visitantes = () => {
                           <td>
                             {!v.hora_salida ? (
                               <button 
-                                className="btn btn-registrar-salida" 
+                                className="btn-standard-warning" 
                                 onClick={() => registrarSalida(v.id)}
                               >
                                 <i className="bi bi-door-closed"></i> Registrar salida
@@ -307,7 +307,7 @@ const Visitantes = () => {
                           {canWrite && (
                             <td>
                               <button 
-                                className="btn btn-sm btn-outline-primary btn-editar" 
+                                className="btn-standard-primary btn-sm btn-edit" 
                                 onClick={() => abrirModalEdicion(v)}
                               >
                                 <i className="bi bi-pencil"></i>
@@ -366,12 +366,12 @@ const Visitantes = () => {
                 <div className="modal-footer">
                   <button 
                     type="button" 
-                    className="btn btn-modal-secondary" 
+                    className="btn-standard-secondary" 
                     onClick={() => setShowEntradaModal(false)}
                   >
                     Cancelar
                   </button>
-                  <button type="submit" className="btn btn-modal-primary">
+                  <button type="submit" className="btn-standard-success">
                     <i className="bi bi-door-open"></i> Registrar entrada
                   </button>
                 </div>
@@ -506,12 +506,12 @@ const Visitantes = () => {
                 <div className="modal-footer">
                   <button 
                     type="button" 
-                    className="btn btn-modal-secondary" 
+                    className="btn-standard-secondary" 
                     onClick={() => {setShowEditModal(false); setVisitanteEditando(null);}}
                   >
                     Cancelar
                   </button>
-                  <button type="submit" className="btn btn-modal-primary">
+                  <button type="submit" className="btn-standard-success">
                     <i className="bi bi-save"></i> Guardar Cambios
                   </button>
                 </div>

@@ -105,7 +105,7 @@ const ConsultaHistorial = () => {
                                         <div className="d-grid">
                                             <button
                                                 type="submit"
-                                                className="btn btn-primary btn-lg"
+                                                className="btn-standard-primary btn-view btn-lg"
                                                 disabled={loading}
                                             >
                                                 {loading ? (
@@ -154,7 +154,7 @@ const ConsultaHistorial = () => {
                                             Historial Médico ({historial.length} registros)
                                         </h5>
                                         <button
-                                            className="btn btn-outline-primary btn-sm"
+                                            className="btn-standard-primary btn-view btn-sm"
                                             onClick={handleNuevaConsulta}
                                         >
                                             <i className="bi bi-arrow-left me-1"></i>

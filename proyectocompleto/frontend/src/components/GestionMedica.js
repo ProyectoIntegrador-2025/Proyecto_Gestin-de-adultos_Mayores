@@ -765,15 +765,29 @@ const RevisionesDiarias = ({ pendientes, canWrite, onRefresh }) => {
 
         setSaving(true);
         try {
+            // Obtener ID del usuario de forma segura desde localStorage
+            let userId = 1; // ID por defecto
+            try {
+                const userData = localStorage.getItem('user');
+                if (userData) {
+                    const parsedUser = JSON.parse(userData);
+                    userId = parsedUser.id || 1;
+                }
+            } catch (e) {
+                console.warn('No se pudo obtener ID de usuario, usando ID por defecto');
+            }
+            
             const response = await revisionDiariaService.create({
-                adulto_mayor_codigo: selectedPaciente.codigo,
-                fecha: new Date().toISOString().split('T')[0],
-                hora: new Date().toTimeString().split(' ')[0],
-                presion_arterial: revisionData.presion_arterial || null,
+                codigo_adulto: selectedPaciente.codigo,
+                fecha_revision: new Date().toISOString().split('T')[0],
+                presion_sistolica: revisionData.presion_arterial ? parseInt(revisionData.presion_arterial.split('/')[0]) || null : null,
+                presion_diastolica: revisionData.presion_arterial ? parseInt(revisionData.presion_arterial.split('/')[1]) || null : null,
                 temperatura: revisionData.temperatura || null,
-                frecuencia_cardiaca: revisionData.frecuencia_cardiaca || null,
-                peso: revisionData.peso || null,
-                observaciones: revisionData.observaciones || null
+                ritmo_cardiaco: revisionData.frecuencia_cardiaca || null,
+                saturacion_oxigeno: revisionData.saturacion_oxigeno || null,
+                estado_general: revisionData.estado_general || 'Normal',
+                notas: revisionData.observaciones || null,
+                registrado_por: userId
             });
 
             if (response.success) {

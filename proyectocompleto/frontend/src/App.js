@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import './styles/modern-theme.css';
+import './styles/standard-buttons.css';
 import LoginX from './components/LoginX';
 import Dashboard from './components/Dashboard';
 import ContactosFamiliares from './components/ContactosFamiliares';

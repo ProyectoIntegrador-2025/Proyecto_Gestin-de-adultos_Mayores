@@ -232,7 +232,7 @@ const GestionAuditoria = () => {
                 <div className="alert alert-danger">
                     <h4>Error</h4>
                     <p>{error}</p>
-                    <button className="btn btn-primary" onClick={loadData}>
+                    <button className="btn-standard-primary" onClick={loadData}>
                         Reintentar
                     </button>
                 </div>
@@ -249,14 +249,14 @@ const GestionAuditoria = () => {
                 </h2>
                 <div className="d-flex gap-2">
                     <button 
-                        className="btn btn-outline-primary"
+                        className="btn-standard-primary btn-view"
                         onClick={() => setShowExportModal(true)}
                     >
                         <i className="bi bi-download me-2"></i>
                         Exportar
                     </button>
                     <button 
-                        className="btn btn-outline-warning"
+                        className="btn-standard-danger btn-delete"
                         onClick={() => setShowCleanupModal(true)}
                     >
                         <i className="bi bi-trash3 me-2"></i>
@@ -387,7 +387,7 @@ const GestionAuditoria = () => {
                                 <label className="form-label">&nbsp;</label>
                                 <div>
                                     <button 
-                                        className="btn btn-outline-secondary btn-sm"
+                                        className="btn-standard-secondary btn-sm"
                                         onClick={limpiarFiltros}
                                     >
                                         <i className="bi bi-x-circle me-1"></i>
@@ -453,7 +453,7 @@ const GestionAuditoria = () => {
                                         </td>
                                         <td>
                                             <button
-                                                className="btn btn-sm btn-outline-info"
+                                                className="btn-standard-primary btn-view"
                                                 title="Ver detalles"
                                                 onClick={() => openDetailModal(log)}
                                             >
@@ -604,7 +604,7 @@ const GestionAuditoria = () => {
                             <div className="modal-footer">
                                 <button 
                                     type="button" 
-                                    className="btn btn-secondary"
+                                    className="btn-standard-secondary"
                                     onClick={() => setShowDetailModal(false)}
                                 >
                                     Cerrar
@@ -694,12 +694,12 @@ const GestionAuditoria = () => {
                                 <div className="modal-footer">
                                     <button 
                                         type="button" 
-                                        className="btn btn-secondary"
+                                        className="btn-standard-secondary"
                                         onClick={() => setShowExportModal(false)}
                                     >
                                         Cancelar
                                     </button>
-                                    <button type="submit" className="btn btn-primary">
+                                    <button type="submit" className="btn-standard-success">
                                         <i className="bi bi-download me-2"></i>
                                         Exportar
                                     </button>
@@ -773,14 +773,14 @@ const GestionAuditoria = () => {
                                 <div className="modal-footer">
                                     <button 
                                         type="button" 
-                                        className="btn btn-secondary"
+                                        className="btn-standard-secondary"
                                         onClick={() => setShowCleanupModal(false)}
                                     >
                                         Cancelar
                                     </button>
                                     <button 
                                         type="submit" 
-                                        className="btn btn-warning"
+                                        className="btn-standard-danger btn-delete"
                                         disabled={!cleanupParams.confirmar}
                                     >
                                         <i className="bi bi-trash3 me-2"></i>

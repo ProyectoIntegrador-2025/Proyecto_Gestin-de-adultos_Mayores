@@ -69,7 +69,7 @@ const AlertasPanel = ({ showOnlyCount = false, maxAlertas = 5 }) => {
         return (
             <div className="d-flex align-items-center">
                 <button 
-                    className="btn btn-outline-danger position-relative"
+                    className="btn-standard-danger btn-view position-relative"
                     onClick={() => setShowModal(true)}
                     title="Ver alertas del sistema"
                 >
@@ -104,7 +104,7 @@ const AlertasPanel = ({ showOnlyCount = false, maxAlertas = 5 }) => {
                                 <div className="modal-footer">
                                     <button 
                                         type="button" 
-                                        className="btn btn-secondary" 
+                                        className="btn-standard-secondary" 
                                         onClick={() => setShowModal(false)}
                                     >
                                         Cerrar
@@ -138,7 +138,7 @@ const AlertasPanel = ({ showOnlyCount = false, maxAlertas = 5 }) => {
                     Alertas del Sistema
                 </h5>
                 <button 
-                    className="btn btn-sm btn-outline-primary"
+                    className="btn-standard-primary btn-view"
                     onClick={loadAlertas}
                     title="Actualizar alertas"
                 >
@@ -221,7 +221,7 @@ const AlertasPanel = ({ showOnlyCount = false, maxAlertas = 5 }) => {
                 {alertas.length > 0 && (
                     <div className="text-center mt-3">
                         <button 
-                            className="btn btn-sm btn-outline-primary"
+                            className="btn-standard-primary btn-view"
                             onClick={() => setShowModal(true)}
                         >
                             Ver todas las alertas ({alertas.length})
@@ -281,7 +281,7 @@ const AlertasPanel = ({ showOnlyCount = false, maxAlertas = 5 }) => {
                             <div className="modal-footer">
                                 <button 
                                     type="button" 
-                                    className="btn btn-secondary" 
+                                    className="btn-standard-secondary" 
                                     onClick={() => setShowModal(false)}
                                 >
                                     Cerrar
