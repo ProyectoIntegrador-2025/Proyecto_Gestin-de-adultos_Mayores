@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AlertasPanel from './AlertasPanel';
+import NotificationBell from './NotificationBell';
 import '../styles/professional-theme.css';
 
 const Navbar = () => {
@@ -172,39 +173,9 @@ const Navbar = () => {
                             </div>
                         </div>
 
-                        {/* Panel de alertas */}
+                        {/* Panel de notificaciones */}
                         <div className="nav-item me-3">
-                            <div style={{
-                                position: 'relative',
-                                padding: 'var(--space-sm)',
-                                background: 'var(--gray-50)',
-                                borderRadius: 'var(--radius-lg)',
-                                border: '1px solid var(--border)',
-                                cursor: 'pointer',
-                                transition: 'all var(--transition-fast)'
-                            }}>
-                                <i className="bi bi-bell" style={{
-                                    fontSize: 'var(--font-size-lg)',
-                                    color: 'var(--text-secondary)'
-                                }}></i>
-                                <div style={{
-                                    position: 'absolute',
-                                    top: '-4px',
-                                    right: '-4px',
-                                    width: '18px',
-                                    height: '18px',
-                                    background: 'var(--error)',
-                                    borderRadius: '50%',
-                                    fontSize: 'var(--font-size-xs)',
-                                    color: 'white',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    fontWeight: 'var(--font-weight-bold)'
-                                }}>
-                                    3
-                                </div>
-                            </div>
+                            <NotificationBell />
                         </div>
                         
                         {/* Botón de consulta pública de historial */}

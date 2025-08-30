@@ -1,19 +1,8 @@
 -- ===============================================================================
 -- CENTRO DE ADULTOS MAYORES - COMPLETE DATABASE SETUP SCRIPT
--- ===============================================================================
--- This script creates the complete database structure including:
--- 1. Database creation
--- 2. All tables with complete structures
--- 3. All foreign key relationships
--- 4. All audit triggers
--- 5. All stored procedures
--- 6. Performance indexes
--- 7. Sample data inserts
--- ===============================================================================
+-- ==============================================================================
 
--- ===============================================================================
--- SECTION 1: DATABASE CREATION
--- ===============================================================================
+
 
 -- Drop database if exists and create new one
 IF EXISTS (SELECT name FROM sys.databases WHERE name = 'CentroAdultoMayores1')

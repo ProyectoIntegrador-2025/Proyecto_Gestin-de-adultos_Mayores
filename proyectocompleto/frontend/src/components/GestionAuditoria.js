@@ -124,23 +124,8 @@ const GestionAuditoria = () => {
     const openDetailModal = async (log) => {
         setSelectedLog(log);
         
-        // Si hay tabla_afectada y registro_id, cargar timeline
-        if (log.tabla_afectada && log.registro_id) {
-            try {
-                const timelineRes = await auditoriaService.getTimelineForRecord(
-                    log.tabla_afectada, 
-                    log.registro_id
-                );
-                if (timelineRes.success) {
-                    setTimeline(timelineRes.data);
-                }
-            } catch (error) {
-                console.error('Error cargando timeline:', error);
-                setTimeline([]);
-            }
-        } else {
-            setTimeline([]);
-        }
+        // Por ahora, no cargar timeline ya que no está implementado en el backend
+        setTimeline([]);
         
         setShowDetailModal(true);
     };
@@ -204,6 +189,7 @@ const GestionAuditoria = () => {
     const formatFecha = (fecha) => {
         return new Date(fecha).toLocaleString('es-ES');
     };
+
 
     if (!canAccess) {
         return (
@@ -562,7 +548,16 @@ const GestionAuditoria = () => {
                                             <div className="col-md-6">
                                                 <h6>Datos Anteriores</h6>
                                                 <pre className="border p-3" style={{maxHeight: '300px', overflowY: 'auto', fontSize: '0.8em'}}>
-                                                    {JSON.stringify(JSON.parse(selectedLog.datos_anteriores), null, 2)}
+                                                    {(() => {
+                                                        try {
+                                                            const data = typeof selectedLog.datos_anteriores === 'string' 
+                                                                ? JSON.parse(selectedLog.datos_anteriores) 
+                                                                : selectedLog.datos_anteriores;
+                                                            return JSON.stringify(data, null, 2);
+                                                        } catch (error) {
+                                                            return selectedLog.datos_anteriores;
+                                                        }
+                                                    })()}
                                                 </pre>
                                             </div>
                                         )}
@@ -570,7 +565,16 @@ const GestionAuditoria = () => {
                                             <div className="col-md-6">
                                                 <h6>Datos Nuevos</h6>
                                                 <pre className="border p-3" style={{maxHeight: '300px', overflowY: 'auto', fontSize: '0.8em'}}>
-                                                    {JSON.stringify(JSON.parse(selectedLog.datos_nuevos), null, 2)}
+                                                    {(() => {
+                                                        try {
+                                                            const data = typeof selectedLog.datos_nuevos === 'string' 
+                                                                ? JSON.parse(selectedLog.datos_nuevos) 
+                                                                : selectedLog.datos_nuevos;
+                                                            return JSON.stringify(data, null, 2);
+                                                        } catch (error) {
+                                                            return selectedLog.datos_nuevos;
+                                                        }
+                                                    })()}
                                                 </pre>
                                             </div>
                                         )}

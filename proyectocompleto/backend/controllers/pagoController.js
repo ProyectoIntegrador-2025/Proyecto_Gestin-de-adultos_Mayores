@@ -143,30 +143,70 @@ const pagoController = {
     update: async (req, res) => {
         try {
             const { id } = req.params;
-            const { monto, fecha_vencimiento, estado_pago, adulto_mayor_codigo } = req.body;
+            console.log('🔧 Actualizando pago con ID:', id);
+            console.log('📝 Datos recibidos:', req.body);
+            
+            const { 
+                monto, 
+                fecha_vencimiento, 
+                estado_pago, 
+                adulto_mayor_codigo, 
+                notas,
+                tipo_pago,
+                metodo_pago
+            } = req.body;
+
+            // Verificar que el pago existe antes de actualizar
+            const checkQuery = 'SELECT id_pagos_rut FROM pago WHERE id_pagos_rut = @id';
+            const checkResult = await executeQuery(checkQuery, { id: parseInt(id) });
+            
+            console.log('🔍 Buscando pago con ID:', id);
+            console.log('📊 Resultado de búsqueda:', checkResult.recordset);
+
+            if (checkResult.recordset.length === 0) {
+                console.log('❌ Pago no encontrado con ID:', id);
+                
+                // Ver qué pagos existen
+                const allPagosQuery = 'SELECT id_pagos_rut FROM pago ORDER BY id_pagos_rut';
+                const allPagos = await executeQuery(allPagosQuery);
+                console.log('📋 Pagos disponibles:', allPagos.recordset.map(p => p.id_pagos_rut));
+                
+                return res.status(404).json({ 
+                    success: false, 
+                    message: `Pago no encontrado con ID ${id}. Pagos disponibles: ${allPagos.recordset.map(p => p.id_pagos_rut).join(', ')}` 
+                });
+            }
             
             const updateQuery = `
                 UPDATE pago 
-                SET monto=@monto, fecha_vencimiento=@fecha_vencimiento, estado_pago=@estado_pago, adulto_mayor_codigo=@adulto_mayor_codigo 
-                WHERE id_pagos_rut=@id
+                SET 
+                    monto = @monto, 
+                    fecha_vencimiento = @fecha_vencimiento, 
+                    estado_pago = @estado_pago, 
+                    adulto_mayor_codigo = @adulto_mayor_codigo,
+                    notas = @notas
+                WHERE id_pagos_rut = @id
             `;
             
             const result = await executeQuery(updateQuery, {
-                id,
-                monto,
+                id: parseInt(id),
+                monto: parseFloat(monto),
                 fecha_vencimiento,
                 estado_pago,
-                adulto_mayor_codigo
+                adulto_mayor_codigo,
+                notas: notas || ''
             });
 
-            if (result.rowsAffected[0] === 0) {
-                return res.status(404).json({ success: false, message: 'Pago no encontrado' });
-            }
-
-            res.json({ success: true, message: 'Pago actualizado' });
+            console.log('✅ Filas afectadas:', result.rowsAffected[0]);
+            res.json({ success: true, message: 'Pago actualizado exitosamente' });
+            
         } catch (error) {
-            console.error('Error actualizando pago:', error);
-            res.status(500).json({ success: false, message: 'Error actualizando pago' });
+            console.error('❌ Error actualizando pago:', error);
+            res.status(500).json({ 
+                success: false, 
+                message: 'Error actualizando pago',
+                error: process.env.NODE_ENV === 'development' ? error.message : undefined
+            });
         }
     },
 

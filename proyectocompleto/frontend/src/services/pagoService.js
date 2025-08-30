@@ -32,6 +32,8 @@ export const pagoService = {
     return res.data;
   },
   update: async (id, data) => {
+    console.log('🔧 Actualizando pago ID:', id);
+    console.log('📝 Datos enviados al backend:', data);
     const res = await api.put(`${API_URL}/${id}`, data);
     return res.data;
   },

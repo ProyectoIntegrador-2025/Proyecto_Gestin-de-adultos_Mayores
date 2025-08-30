@@ -132,6 +132,7 @@ router.post('/pagos/subsidio', authenticateToken, requireAdminOrNurse, auditData
     extractRecordId: (req, res, responseData) => responseData?.data?.id,
     level: 'HIGH'
 }), pagoController.createSubsidio);
+// Ruta original con middlewares
 router.put('/pagos/:id', authenticateToken, requireAdminOrNurse, auditDataChange('pago', {
     extractRecordId: (req, res, responseData) => req.params.id,
     level: 'HIGH'

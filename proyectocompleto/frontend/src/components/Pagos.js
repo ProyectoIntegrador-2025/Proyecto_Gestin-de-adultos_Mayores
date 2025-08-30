@@ -14,8 +14,10 @@ const Pagos = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('todos');
   const [formData, setFormData] = useState({
+    descripcion: '',
     monto: '',
-    fecha_vencimiento: '',
+    fecha: '',
+    pagado: false,
     adulto_mayor_codigo: '',
     tipo_pago: 'Mensualidad',
     metodo_pago: 'Efectivo',
@@ -81,28 +83,55 @@ const Pagos = () => {
     }
     try {
       if (editingPago) {
-        await pagoService.update(editingPago.id_pago, formData);
+        console.log('🔧 Actualizando pago con ID:', editingPago.id_pago);
+        
+        // Mapear los datos correctamente para el backend
+        const updateData = {
+          monto: formData.monto,
+          fecha_vencimiento: formData.fecha,
+          estado_pago: formData.pagado ? 'Pagado' : 'Pendiente',
+          adulto_mayor_codigo: formData.adulto_mayor_codigo,
+          notas: formData.descripcion,
+          tipo_pago: formData.tipo_pago || 'Mensualidad',
+          metodo_pago: formData.metodo_pago || 'Efectivo'
+        };
+        
+        console.log('📝 Datos a enviar:', updateData);
+        await pagoService.update(editingPago.id_pago, updateData);
         apiUtils.showSuccessAlert('Pago actualizado');
       } else {
-        await pagoService.create(formData);
+        // Para crear, mapear también los datos correctamente
+        const createData = {
+          monto: formData.monto,
+          fecha_vencimiento: formData.fecha,
+          estado_pago: formData.pagado ? 'Pagado' : 'Pendiente',
+          adulto_mayor_codigo: formData.adulto_mayor_codigo,
+          notas: formData.descripcion,
+          tipo_pago: formData.tipo_pago || 'Mensualidad',
+          metodo_pago: formData.metodo_pago || 'Efectivo'
+        };
+        
+        await pagoService.create(createData);
         apiUtils.showSuccessAlert('Pago registrado');
       }
       setShowModal(false);
       resetForm();
       loadData();
     } catch (e) {
-      apiUtils.showErrorAlert('Error guardando pago');
+      console.error('❌ Error en handleSubmit:', e);
+      apiUtils.showErrorAlert('Error guardando pago: ' + (e.message || 'Error desconocido'));
     }
   };
 
   const handleEdit = (pago) => {
+    console.log('📝 Editando pago:', pago);
     setEditingPago(pago);
     setFormData({
-      descripcion: pago.descripcion,
-      monto: pago.monto,
-      fecha: pago.fecha ? pago.fecha.split('T')[0] : '',
-      pagado: pago.pagado,
-      adulto_mayor_codigo: pago.adulto_mayor_codigo
+      descripcion: pago.notas || pago.descripcion || '',
+      monto: pago.monto || '',
+      fecha: pago.fecha_vencimiento ? pago.fecha_vencimiento.split('T')[0] : (pago.fecha ? pago.fecha.split('T')[0] : ''),
+      pagado: pago.pagado === 1 || pago.estado_pago === 'Pagado' || pago.estado_pago === 'pagado' || false,
+      adulto_mayor_codigo: pago.adulto_mayor_codigo || ''
     });
     setShowModal(true);
   };
@@ -139,7 +168,10 @@ const Pagos = () => {
       monto: '',
       fecha: '',
       pagado: false,
-      adulto_mayor_codigo: ''
+      adulto_mayor_codigo: '',
+      tipo_pago: 'Mensualidad',
+      metodo_pago: 'Efectivo',
+      notas: ''
     });
     setEditingPago(null);
   };

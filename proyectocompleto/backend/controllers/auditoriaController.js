@@ -72,14 +72,26 @@ const auditoriaController = {
                 )
             `;
 
+            // Función helper para serializar datos de forma segura
+            const safeStringify = (data) => {
+                if (!data) return null;
+                if (typeof data === 'string') return data;
+                try {
+                    return JSON.stringify(data);
+                } catch (error) {
+                    console.warn('Error serializando datos para auditoría:', error);
+                    return String(data);
+                }
+            };
+
             const result = await executeQuery(insertQuery, {
                 usuario_id,
                 accion,
                 tabla_afectada,
                 registro_id,
                 descripcion,
-                datos_anteriores: datos_anteriores ? JSON.stringify(datos_anteriores) : null,
-                datos_nuevos: datos_nuevos ? JSON.stringify(datos_nuevos) : null,
+                datos_anteriores: safeStringify(datos_anteriores),
+                datos_nuevos: safeStringify(datos_nuevos),
                 ip_address,
                 user_agent,
                 nivel: auditLevel
@@ -196,18 +208,21 @@ const auditoriaController = {
                 executeQuery(countQuery, params)
             ]);
 
+            // Función helper para parsear datos de forma segura
+            const safeParse = (data) => {
+                if (!data || typeof data !== 'string') return data;
+                try {
+                    return JSON.parse(data);
+                } catch (error) {
+                    // Si no es JSON válido, mantener como string
+                    return data;
+                }
+            };
+
             // Procesar datos JSON
             const auditorias = result.recordset.map(audit => {
-                try {
-                    if (audit.datos_anteriores) {
-                        audit.datos_anteriores = JSON.parse(audit.datos_anteriores);
-                    }
-                    if (audit.datos_nuevos) {
-                        audit.datos_nuevos = JSON.parse(audit.datos_nuevos);
-                    }
-                } catch (error) {
-                    // Mantener como string si no es JSON válido
-                }
+                audit.datos_anteriores = safeParse(audit.datos_anteriores);
+                audit.datos_nuevos = safeParse(audit.datos_nuevos);
                 return audit;
             });
 
@@ -421,6 +436,38 @@ const auditoriaController = {
         }
     },
 
+    // Limpiar registros con datos JSON corruptos
+    cleanCorruptedData: async (req, res) => {
+        try {
+            const updateQuery = `
+                UPDATE auditoria 
+                SET 
+                    datos_anteriores = NULL,
+                    datos_nuevos = NULL
+                WHERE 
+                    datos_anteriores = '[object Object]' 
+                    OR datos_nuevos = '[object Object]'
+                    OR datos_anteriores LIKE '%[object Object]%'
+                    OR datos_nuevos LIKE '%[object Object]%'
+            `;
+
+            const result = await executeQuery(updateQuery);
+
+            res.json({
+                success: true,
+                message: 'Datos corruptos limpiados exitosamente',
+                registros_afectados: result.rowsAffected[0] || 0
+            });
+
+        } catch (error) {
+            console.error('Error limpiando datos corruptos:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error limpiando datos corruptos'
+            });
+        }
+    },
+
     // Obtener detalles de un evento de auditoría específico
     getById: async (req, res) => {
         try {
@@ -448,17 +495,19 @@ const auditoriaController = {
 
             const audit = result.recordset[0];
 
+            // Función helper para parsear datos de forma segura  
+            const safeParse = (data) => {
+                if (!data || typeof data !== 'string') return data;
+                try {
+                    return JSON.parse(data);
+                } catch (error) {
+                    return data;
+                }
+            };
+
             // Procesar datos JSON
-            try {
-                if (audit.datos_anteriores) {
-                    audit.datos_anteriores = JSON.parse(audit.datos_anteriores);
-                }
-                if (audit.datos_nuevos) {
-                    audit.datos_nuevos = JSON.parse(audit.datos_nuevos);
-                }
-            } catch (error) {
-                // Mantener como string si no es JSON válido
-            }
+            audit.datos_anteriores = safeParse(audit.datos_anteriores);
+            audit.datos_nuevos = safeParse(audit.datos_nuevos);
 
             res.json({
                 success: true,

@@ -1,5 +1,6 @@
 import React from 'react';
 import { AuthProvider } from './context/AuthContext';
+import { NotificationProvider, useNotifications } from './context/NotificationContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
@@ -26,18 +27,35 @@ function App() {
   return (
     <Router>
       <AuthProvider>
-        <Routes>
-          <Route path="/login" element={<LoginX />} />
-          {/* Acceso público para consultar historial médico sin login */}
-          <Route path="/consulta-historial" element={<ConsultaHistorial />} />
-          <Route path="/*" element={<AppLayout />} />
-        </Routes>
+        <NotificationProvider>
+          <Routes>
+            <Route path="/login" element={<LoginX />} />
+            {/* Acceso público para consultar historial médico sin login */}
+            <Route path="/consulta-historial" element={<ConsultaHistorial />} />
+            <Route path="/*" element={<AppLayout />} />
+          </Routes>
+        </NotificationProvider>
       </AuthProvider>
     </Router>
   );
 }
 // Componente de layout principal para las rutas protegidas
 const AppLayout = () => {
+  const notifications = useNotifications();
+
+  // Iniciar notificaciones cuando se carga el layout
+  React.useEffect(() => {
+    if (notifications && notifications.startPolling) {
+      notifications.startPolling(30000); // Poll cada 30 segundos
+    }
+    
+    return () => {
+      if (notifications && notifications.stopPolling) {
+        notifications.stopPolling();
+      }
+    };
+  }, [notifications]);
+
   return (
     <>
       <Navbar />

@@ -28,11 +28,11 @@ export const auditoriaService = {
     return res.data;
   },
 
-  // Obtener timeline de un registro específico
-  getTimelineForRecord: async (tabla, registroId) => {
-    const res = await api.get(`${API_URL}/timeline/${tabla}/${registroId}`);
-    return res.data;
-  },
+  // Obtener timeline de un registro específico (funcionalidad pendiente)
+  // getTimelineForRecord: async (tabla, registroId) => {
+  //   const res = await api.get(`${API_URL}/timeline/${tabla}/${registroId}`);
+  //   return res.data;
+  // },
 
   // Exportar logs
   exportLogs: async (params = {}) => {
@@ -46,6 +46,12 @@ export const auditoriaService = {
   // Limpiar logs antiguos
   cleanupOldLogs: async (cleanupData) => {
     const res = await api.post(`${API_URL}/cleanup`, cleanupData);
+    return res.data;
+  },
+
+  // Limpiar datos JSON corruptos
+  cleanupCorruptedData: async () => {
+    const res = await api.post(`${API_URL}/cleanup-corrupted`);
     return res.data;
   }
 };

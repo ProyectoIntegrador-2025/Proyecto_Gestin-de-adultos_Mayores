@@ -32,4 +32,10 @@ router.get('/:id',
     auditoriaController.getById
 );
 
+// Limpiar datos corruptos (solo para admin)
+router.post('/cleanup-corrupted', 
+    authenticateToken,
+    auditoriaController.cleanCorruptedData
+);
+
 module.exports = router;
